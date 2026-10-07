@@ -94,7 +94,10 @@ function Button({
     <ButtonPrimitive
       nativeButton={!render}
       data-slot="button"
-      className={cn(buttonVariants({ variant, size, color }), className)}
+      className={cn(
+        buttonVariants({ variant, size, color, className }),
+        className,
+      )}
       render={
         render
           ? (renderProps, state) => {

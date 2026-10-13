@@ -15,9 +15,16 @@ export function Duration({ duration = 0, className = "" }: Props) {
   };
 
   return (
-    <div className={cn("flex items-center gap-[6px] text-foreground shrink-0", className)}>
-      <ClockFading className="size-[14px]" />
-      <p className="font-manrope text-[10.5px] leading-[1.4]">{formatDuration(duration)}</p>
+    <div
+      className={cn(
+        "flex items-center gap-[6px] text-foreground shrink-0 text-[14px]",
+        className,
+      )}
+    >
+      <ClockFading className="size-[1em]" />
+      <p className="font-manrope text-[0.75em] leading-[1.4]">
+        {formatDuration(duration)}
+      </p>
     </div>
   );
 }

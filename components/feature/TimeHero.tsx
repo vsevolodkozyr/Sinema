@@ -28,14 +28,20 @@ export function TimeHero() {
               F1 The Movie
             </h3>
             <div className="flex flex-wrap items-center gap-2.5 text-xs text-neutral-400">
-              <Duration duration={9300} />
+              <Duration
+                duration={9300}
+                className="sm:text-[16px] md:text-[18px] lg:text-[20px]"
+              />
               <span className="text-neutral-500 font-bold select-none">|</span>
-              <PGRating>PG</PGRating>
+              <PGRating className="sm:text-[16px]">PG</PGRating>
               <span className="text-neutral-500 font-bold select-none">|</span>
-              <Rating rating={7.9} />
+              <Rating
+                rating={7.9}
+                className="sm:text-[16px] md:text-[18px] lg:text-[20px] text-primary-100"
+              />
             </div>
 
-            <p className="typo-body-s text-neutral-200 line-clamp-3 md:line-clamp-4 max-w-2xl font-manrope">
+            <p className="typo-body-s text-neutral-200 line-clamp-3 md:line-clamp-4 max-w-2xl font-manrope text-[clamp(0.875rem,0.804rem+0.357vw,1.125rem)]">
               Dubbed “the greatest that never was,” Sonny Hayes (Brad Pitt) was
               FORMULA 1’s most promising phenom of the 1990s until an accident
               on the track nearly ended his career. Thirty years later, he’s a

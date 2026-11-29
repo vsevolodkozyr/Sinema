@@ -1,11 +1,30 @@
+import { IMovieCard } from "@/src/server/modules/movies";
 import { Duration } from "../ui/Duration";
 import { PGRating } from "../ui/PGRating";
 import { Rating } from "../ui/Rating";
 import { Button } from "../ui/button";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
+import { useTrailerModal } from "@/lib/store/useTrailerModal";
 
-export function MovieCard({ released = true }: { released?: boolean }) {
+export function MovieCard({
+  id,
+  posterUrl,
+  trailerUrl,
+  title,
+  duration,
+  ageRating,
+  releaseDate,
+  genres,
+}: IMovieCard) {
+  const released = true;
+  const onOpen = useTrailerModal((state) => state.openTrailer);
+  const trailerUrlApi = trailerUrl ? new URL(trailerUrl) : "";
+  const trailerId = trailerUrlApi.pathname?.slice(
+    1,
+    trailerUrlApi.pathname.length,
+  );
+
   return (
     <div className="group/card border border-neutral-800 rounded-sm p-1 max-w-[225px]">
       <Link
@@ -26,16 +45,16 @@ export function MovieCard({ released = true }: { released?: boolean }) {
           <div className={"flex justify-between gap-[10px] items-start"}>
             <div className="truncate">
               <Link href={"/movie"} className="hover:underline">
-                <h6 className="truncate">The Dark Knight</h6>
+                <h6 className="truncate">{title}</h6>
               </Link>
-              <Genres />
+              <Genres genres={genres} />
             </div>
             {released ? <Rating /> : <Duration className="pt-1" />}
           </div>
           {released ? (
             <div className="flex justify-between items-center">
-              <Duration />
-              <PGRating>PG-13</PGRating>
+              <Duration duration={duration} />
+              <PGRating>{ageRating}</PGRating>
             </div>
           ) : (
             <div>
@@ -51,10 +70,15 @@ export function MovieCard({ released = true }: { released?: boolean }) {
             !released && "flex-col-reverse",
           )}
         >
-          <Button variant={released ? "primary" : "text"} disabled={!released}>
+          <Button
+            render={<Link href={`/movies/${id}`}></Link>}
+            variant={released ? "primary" : "text"}
+            disabled={!released}
+          >
             Book Now
           </Button>
           <Button
+            onClick={() => onOpen(trailerId)}
             variant={released ? "text" : "primary"}
             color={released ? "base" : "primary"}
           >
@@ -66,10 +90,10 @@ export function MovieCard({ released = true }: { released?: boolean }) {
   );
 }
 
-function Genres() {
+function Genres({ genres }: { genres: string[] }) {
   return (
     <p className="text-[10.5px] leading-[1.4] font-manrope text-neutral-200 truncate">
-      Action, Drama
+      {genres.join(", ")}
     </p>
   );
 }

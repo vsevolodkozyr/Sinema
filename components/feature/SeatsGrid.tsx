@@ -2,7 +2,11 @@
 
 import { cn } from "cn";
 import { useEffect, useRef, useState } from "react";
-import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
+import {
+  TransformComponent,
+  TransformWrapper,
+  type ReactZoomPanPinchRef,
+} from "react-zoom-pan-pinch";
 
 interface Props {
   seats?: string;
@@ -163,6 +167,29 @@ export const screenLayout: Record<string, Seat[]> = {
 
 export function SeatsGrid({ onSeatSelect = () => {}, selected = [] }: Props) {
   const [selectedSeats, setSelectedSeats] = useState<Seat[]>(selected);
+  const transformRef = useRef<ReactZoomPanPinchRef>(null);
+
+  useEffect(() => {
+    const transform = transformRef.current;
+    const wrapper = transform?.instance.wrapperComponent;
+    const content = transform?.instance.contentComponent;
+    if (!transform || !wrapper || !content) return;
+
+    const observer = new ResizeObserver(() => {
+      if (!wrapper.clientWidth || !wrapper.clientHeight) return;
+      const scale = Math.max(
+        0.3,
+        Math.min(
+          1.1,
+          (wrapper.clientWidth - 24) / content.scrollWidth,
+          (wrapper.clientHeight - 32) / content.scrollHeight,
+        ),
+      );
+      void transform.centerView(scale, 0);
+    });
+    observer.observe(wrapper);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     console.log(selectedSeats);
@@ -172,8 +199,9 @@ export function SeatsGrid({ onSeatSelect = () => {}, selected = [] }: Props) {
 
   return (
     <TransformWrapper
-      initialScale={0.5}
-      minScale={0.4}
+      ref={transformRef}
+      initialScale={1}
+      minScale={0.3}
       maxScale={2}
       centerOnInit
       limitToBounds={false}
@@ -182,9 +210,8 @@ export function SeatsGrid({ onSeatSelect = () => {}, selected = [] }: Props) {
       <TransformComponent
         wrapperClass="!w-full overflow-hidden py-6 bg-neutral-800 !grow"
         wrapperStyle={{ width: "100%" }}
-        contentClass="!w-full flex justify-center items-center"
+        contentClass="flex justify-center items-center"
         contentStyle={{
-          width: "100%",
           display: "flex",
           justifyContent: "center",
         }}
@@ -208,10 +235,13 @@ export function SeatsGrid({ onSeatSelect = () => {}, selected = [] }: Props) {
                         }}
                         key={`${seat.id}-${key}-${index}`}
                         className={cn(
-                          seat.seat_type === "empty" && "invisible pointer-events-none",
+                          seat.seat_type === "empty" &&
+                            "invisible pointer-events-none",
                         )}
                         seat={seat}
-                        selected={!!selectedSeats.find((st) => st.id === seat.id)}
+                        selected={
+                          !!selectedSeats.find((st) => st.id === seat.id)
+                        }
                       />
                     );
                   })}
@@ -241,13 +271,17 @@ function Seat({ reserved, selected, seat, onSelect, className }: SeatProps) {
     <button
       type="button"
       disabled={reserved}
-      aria-selected={selected}
+      aria-pressed={selected}
       aria-label={`Seat ${seat.id}`}
       className={cn("group/seat", className)}
       onPointerDown={(e) => {
         pointerStart.current = { x: e.clientX, y: e.clientY };
       }}
       onClick={(e) => {
+        if (e.detail === 0) {
+          onSelect(seat);
+          return;
+        }
         if (!pointerStart.current) return;
         const dx = e.clientX - pointerStart.current.x;
         const dy = e.clientY - pointerStart.current.y;

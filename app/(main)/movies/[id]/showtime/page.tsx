@@ -1,34 +1,30 @@
 "use client";
 
 import { DateCarousel } from "@/components/feature/DateCarousel";
-import { DateItem } from "@/components/feature/DateItem";
 import { Seat, SeatsGrid } from "@/components/feature/SeatsGrid";
 import { SelectTicket } from "@/components/feature/SelectTicket";
 import { TimeButton } from "@/components/feature/TimeButton";
 import { TimeHero } from "@/components/feature/TimeHero";
 import { TimeSelectionCard } from "@/components/feature/TimeSelectionCard";
 import { Container } from "@/components/layouts/Container";
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from "@/components/ui/carousel";
 import { PGRating } from "@/components/ui/PGRating";
-import { Rating } from "@/components/ui/Rating";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { cn } from "cn";
 import {
   SlidersHorizontal,
-  Calendar,
   ArrowLeft,
+  CalendarDays,
   ChevronDown,
   ChevronUp,
+  MapPin,
+  Ticket,
 } from "lucide-react";
-import { useState } from "react";
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 
 export default function Page() {
-  const [buyProcess, setBuyProcess] = useState<"showtime" | "seat">("seat");
+  const [buyProcess] = useState<"showtime" | "seat">("seat");
 
   return (
     <div>
@@ -70,431 +66,463 @@ function SelectShowTime() {
 }
 
 function SeatSelect() {
-  const [chevronOpen, setChevronOpen] = useState(false);
-
   const [stage, setStage] = useState<"seats" | "tickets" | "payments">("seats");
 
   const [seats, setSeats] = useState<Seat[]>([]);
 
-  const showByStage = {
-    seats: ["seats"],
-    tickets: ["seats", "tickets"],
-    payments: ["seats", "tickets", "payments"],
-  };
-
   return (
-    <div>
-      <div className="pt-header">
-        <Container className="">
-          <div className="flex flex-col pt-2 min-h-[calc(100dvh-var(--spacing-header))]">
-            <div
-              className={cn(
-                "grid grid-cols-[auto_1fr] transition-[grid-template-columns]",
-                chevronOpen && "grid-cols-[1fr]",
-              )}
-            >
-              <button
-                className={cn(
-                  "size-[42px] mr-2 flex items-center justify-center bg-neutral-800 rounded-full border-neutral-600 border",
-                  chevronOpen && "hidden",
-                )}
-              >
-                <ArrowLeft className="size-[30px] text-primary-100" />
-              </button>
-              <div className={"flex flex-col relative"}>
-                {/* float part */}
-                <button
-                  onClick={() => setChevronOpen((st) => !st)}
-                  className={cn(
-                    "rounded-md relative z-0 flex gap-1 items-center px-2 py-1 justify-between min-h-[42px] overflow-hidden",
-                    chevronOpen && "rounded-b-none",
-                  )}
-                >
-                  {/* bg */}
-                  <img
-                    src="/images/movie.jpg"
-                    alt=""
-                    className="absolute -z-1 inset-0 blur-[5px] brightness-50 object-cover object-center size-full"
-                  />
-                  <div>
-                    <h6>How to train your dragon</h6>
-                    <PGRating>PG</PGRating>
-                  </div>
-                  <span className="block size-[32px] flex items-center justify-center bg-neutral-800 rounded-full border-neutral-700 border">
-                    <ChevronDown
-                      className={cn(
-                        "size-[20px] text-primary-100 transition-transform",
-                        chevronOpen && "rotate-180",
-                      )}
-                    />
-                  </span>
-                </button>
-                {/* collapsible */}
-                <div
-                  className={cn(
-                    "grid z-10 grid-rows-[0fr] top-full left-0 w-full grid-cols-1 transition-[grid-template-rows] duration-500 absolute",
-                    chevronOpen && "grid-rows-[1fr]",
-                  )}
-                >
-                  <div className="overflow-hidden pt-1">
-                    <div className="bg-neutral-600/30 backdrop-blur-lg p-2 rounded-b-sm">
-                      <div className="flex gap-3">
-                        <img
-                          src="/images/movie.jpg"
-                          alt=""
-                          className="w-[86px] rounded-sm"
-                        />
-                        <div className="">
-                          <h6 className="mb-2">Tuesday October 13 at 2:00pm</h6>
-                          <div className="typo-body-s mb-2">
-                            <p>Regal Times Square</p>
-                            <p>247 W. 42nd St.</p>
-                          </div>
-                          <p className="typo-body-s">Auditorium 5</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            {/* Select seats */}
-            {showByStage[stage].includes("seats") && (
-              <div
-                className={cn(
-                  "flex flex-col pt-2 relative",
-                  stage === "seats" && "grow",
-                )}
-              >
-                <button
-                  onClick={() => setStage("seats")}
-                  className="flex justify-between items-center w-full px-1 py-2 bg-neutral-900 rounded-t-sm"
-                >
-                  <h5>Select seats</h5>
-                  <ChevronUp
-                    className={cn(
-                      "size-[24px] text-primary-100",
-                      stage !== "seats" && "rotate-180",
-                    )}
-                  />
-                </button>
+    <div className="pt-header">
+      <Container className="flex min-h-[calc(100dvh-var(--spacing-header))] flex-col gap-2 py-2">
+        <FloatPart stage={stage} setStage={setStage} />
 
-                {stage === "seats" && (
-                  <>
-                    <div>
-                      <DateCarousel />
-                    </div>
-                    <div className="flex gap-2">
-                      <TimeButton />
-                      <TimeButton />
-                      <TimeButton />
-                    </div>
-                    {!!seats.length && (
-                      <button
-                        onClick={() => {
-                          setStage("tickets");
-                        }}
-                        className="absolute self-center bottom-0 z-1 mx-auto mb-5 bg-neutral-300/50 px-4 py-1 typo-button-xl text-[22px] h-[42px] flex items-center rounded-lg backdrop-blur-md border border-neutral-600"
-                      >
-                        Book seats
-                      </button>
-                    )}
-                    <SeatsGrid
-                      selected={seats}
-                      onSeatSelect={(sts) => {
-                        setSeats([...sts]);
-                      }}
-                    />
-                  </>
-                )}
-              </div>
-            )}
-            {/* Select tickets */}
-            {showByStage[stage].includes("tickets") && (
-              <div
-                className={cn(
-                  "flex flex-col pt-2 relative",
-                  stage === "tickets" && "grow",
-                )}
-              >
-                <button
-                  onClick={() => setStage("tickets")}
-                  className="flex justify-between items-center w-full px-1 py-2 bg-neutral-900 rounded-t-sm"
-                >
-                  <h5>Select tickets</h5>
-                  <ChevronUp
-                    className={cn(
-                      "size-[24px] text-primary-100",
-                      stage !== "tickets" && "rotate-180",
-                    )}
-                  />
-                </button>
-
-                {stage === "tickets" && (
-                  <>
-                    <div className="grow">
-                      <div className="flex flex-col gap-3">
-                        <SelectTicket name="Adult" />
-                        <SelectTicket name="Children" />
-                        <SelectTicket description="" name="Senior" />
-                      </div>
-                    </div>
-                    <div className="bg-neutral-900 flex justify-between">
-                      <div className="font-manrope font-bold text-white text-[22px] py-1 px-2">
-                        <p className="text-[1.2em]">Total:</p>
-                        <p>$76.28</p>
-                      </div>
-                      <button
-                        onClick={() => {
-                          setStage("payments");
-                        }}
-                      >
-                        Next
-                      </button>
-                    </div>
-                  </>
-                )}
-              </div>
-            )}
-            {/* Payments */}
-            {showByStage[stage].includes("payments") && (
-              <div
-                className={cn(
-                  "flex flex-col pt-2 relative",
-                  stage === "payments" && "grow",
-                )}
-              >
-                <button
-                  onClick={() => setStage("payments")}
-                  className="flex justify-between items-center w-full px-1 py-2 bg-neutral-900 rounded-t-sm"
-                >
-                  <h5>Pay for tickets</h5>
-                  <ChevronUp
-                    className={cn(
-                      "size-[24px] text-primary-100",
-                      stage !== "payments" && "rotate-180",
-                    )}
-                  />
-                </button>
-
-                {stage === "payments" && <></>}
-              </div>
-            )}
-          </div>
-        </Container>
-      </div>
+        <div
+          className={cn(
+            "flex min-w-0 grow flex-col gap-2",
+            stage === "tickets" &&
+              "lg:grid lg:grid-cols-[minmax(0,1fr)_296px] lg:gap-[50px]",
+          )}
+        >
+          <SeatSelection
+            stage={stage}
+            setStage={setStage}
+            seats={seats}
+            setSeats={setSeats}
+          />
+          <TicketSelect stage={stage} setStage={setStage} seats={seats} />
+          <Payment stage={stage} />
+        </div>
+      </Container>
     </div>
   );
 }
 
-function Mobile() {
-  const [chevronOpen, setChevronOpen] = useState(false);
+type TSectionStage = {
+  stage: "seats" | "tickets" | "payments";
+  setStage: React.Dispatch<
+    React.SetStateAction<"seats" | "tickets" | "payments">
+  >;
+};
 
-  const [stage, setStage] = useState<"seats" | "tickets" | "payments">("seats");
-
-  const [seats, setSeats] = useState<Seat[]>([]);
-
-  const showByStage = {
-    seats: ["seats"],
-    tickets: ["seats", "tickets"],
-    payments: ["seats", "tickets", "payments"],
-  };
-
+function Payment({ stage }: Pick<TSectionStage, "stage">) {
   return (
-    <div className="flex flex-col pt-2 min-h-[calc(100dvh-var(--spacing-header))]">
+    <section
+      aria-labelledby="payment-heading"
+      className={cn(
+        "min-w-0 flex-col grow",
+        stage === "payments" ? "flex" : "hidden",
+      )}
+    >
+      <h5
+        id="payment-heading"
+        className="px-3 py-2 bg-neutral-900 rounded-t-sm"
+      >
+        Pay for tickets
+      </h5>
+      <fieldset className="flex min-w-0 flex-col gap-4 rounded-b-sm border border-neutral-700 bg-neutral-900 p-4 sm:p-6">
+        <legend className="sr-only">Payment details</legend>
+        <label className="flex flex-col gap-2 typo-body-s">
+          Email for tickets
+          <Input
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            hSize="48"
+          />
+        </label>
+        <label className="flex flex-col gap-2 typo-body-s">
+          Name on card
+          <Input
+            name="cardName"
+            autoComplete="cc-name"
+            placeholder="Full name"
+            hSize="48"
+          />
+        </label>
+        <label className="flex flex-col gap-2 typo-body-s">
+          Card number
+          <Input
+            name="cardNumber"
+            inputMode="numeric"
+            autoComplete="cc-number"
+            placeholder="1234 5678 9012 3456"
+            maxLength={23}
+            hSize="48"
+          />
+        </label>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <label className="flex min-w-0 flex-col gap-2 typo-body-s">
+            Expiry date
+            <Input
+              name="cardExpiry"
+              inputMode="numeric"
+              autoComplete="cc-exp"
+              placeholder="MM/YY"
+              maxLength={5}
+              hSize="48"
+            />
+          </label>
+          <label className="flex min-w-0 flex-col gap-2 typo-body-s">
+            Security code
+            <Input
+              name="cardSecurityCode"
+              type="password"
+              inputMode="numeric"
+              autoComplete="cc-csc"
+              placeholder="CVC"
+              maxLength={4}
+              hSize="48"
+            />
+          </label>
+        </div>
+      </fieldset>
+    </section>
+  );
+}
+
+function TicketSelect({
+  stage,
+  setStage,
+  seats,
+}: TSectionStage & { seats: Seat[] }) {
+  return (
+    <section
+      aria-label="Ticket selection"
+      className={cn(
+        "min-w-0 flex-col",
+        stage === "tickets"
+          ? "flex grow"
+          : stage === "payments"
+            ? "flex lg:hidden"
+            : "hidden",
+      )}
+    >
+      <button
+        type="button"
+        aria-expanded={stage === "tickets"}
+        aria-controls="ticket-selection-content"
+        onClick={() => setStage("tickets")}
+        className="flex min-h-11 justify-between gap-2 items-center w-full px-3 py-2 bg-neutral-900 rounded-t-sm text-left lg:hidden focus-visible:outline-2 focus-visible:outline-primary-500"
+      >
+        <div className="min-w-0">
+          <h5>Select tickets</h5>
+          {stage === "payments" && (
+            <p className="typo-body-xs text-neutral-300">
+              Tickets for {seats.length} {seats.length === 1 ? "seat" : "seats"}
+            </p>
+          )}
+        </div>
+        <ChevronUp
+          className={cn(
+            "size-[24px] shrink-0 text-primary-100",
+            stage !== "tickets" && "rotate-180",
+          )}
+        />
+      </button>
+      <h5 className="hidden px-3 py-2 bg-neutral-900 rounded-t-sm lg:block">
+        Select tickets
+      </h5>
       <div
+        id="ticket-selection-content"
         className={cn(
-          "grid grid-cols-[auto_1fr] transition-[grid-template-columns]",
-          chevronOpen && "grid-cols-[1fr]",
+          "flex-col gap-3 grow",
+          stage === "tickets" ? "flex" : "hidden",
         )}
       >
-        <button
+        <div className="grow">
+          <div className="flex flex-col gap-3">
+            <SelectTicket name="Adult" />
+            <SelectTicket name="Children" />
+            <SelectTicket description="" name="Senior" />
+          </div>
+        </div>
+        <div className="bg-neutral-900 flex items-center justify-between gap-3 p-2">
+          <div className="font-manrope font-bold text-white text-[22px] py-1 px-2">
+            <p className="text-[1.2em]">Total:</p>
+            <p>$76.28</p>
+          </div>
+          <button
+            type="button"
+            disabled={!seats.length}
+            className="min-h-11 rounded-sm bg-primary-500 px-5 typo-button-m text-black hover:bg-primary-300 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-primary-100"
+            onClick={() => {
+              setStage("payments");
+            }}
+          >
+            Next
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function SeatSelection({
+  stage,
+  setStage,
+  seats,
+  setSeats,
+}: TSectionStage & {
+  seats: Seat[];
+  setSeats: React.Dispatch<React.SetStateAction<Seat[]>>;
+}) {
+  return (
+    <section
+      aria-label="Seat selection"
+      className={cn(
+        "flex min-w-0 flex-col relative",
+        stage === "seats" ? "grow" : "lg:grow",
+        stage === "payments" && "lg:hidden",
+      )}
+    >
+      <button
+        type="button"
+        aria-expanded={stage === "seats"}
+        aria-controls="seat-selection-content"
+        onClick={() => setStage("seats")}
+        className="flex min-h-11 justify-between gap-2 items-center w-full px-3 py-2 bg-neutral-900 rounded-t-sm text-left lg:hidden focus-visible:outline-2 focus-visible:outline-primary-500"
+      >
+        <div className="min-w-0">
+          <h5>Select seats</h5>
+          {stage !== "seats" && (
+            <p className="typo-body-xs truncate text-neutral-300">
+              {seats.map((seat) => seat.id).join(", ")}
+            </p>
+          )}
+        </div>
+        <ChevronUp
           className={cn(
-            "size-[42px] mr-2 flex items-center justify-center bg-neutral-800 rounded-full border-neutral-600 border",
-            chevronOpen && "hidden",
+            "size-[24px] shrink-0 text-primary-100",
+            stage !== "seats" && "rotate-180",
+          )}
+        />
+      </button>
+      <h5 className="hidden px-3 py-2 bg-neutral-900 rounded-t-sm lg:block">
+        Select seats
+      </h5>
+
+      <div
+        id="seat-selection-content"
+        className={cn(
+          "flex-col grow relative",
+          stage === "seats" ? "flex" : "hidden lg:flex",
+        )}
+      >
+        <div className="flex gap-2">
+          <TimeButton />
+          <TimeButton />
+          <TimeButton />
+        </div>
+        {!!seats.length && (
+          <button
+            type="button"
+            onClick={() => {
+              setStage("tickets");
+            }}
+            className="absolute self-center bottom-0 z-1 mx-auto mb-5 bg-neutral-300/50 px-4 py-1 typo-button-xl text-[22px] min-h-11 flex items-center rounded-lg backdrop-blur-md border border-neutral-600 focus-visible:outline-2 focus-visible:outline-primary-500"
+          >
+            Book seats
+          </button>
+        )}
+        <SeatsGrid
+          selected={seats}
+          onSeatSelect={(sts) => {
+            setSeats([...sts]);
+            if (!sts.length && stage !== "seats") setStage("seats");
+          }}
+        />
+      </div>
+    </section>
+  );
+}
+
+function FloatPart({ stage, setStage }: TSectionStage) {
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!detailsOpen) return;
+
+    function closeOnOutsidePointer(event: PointerEvent) {
+      if (
+        event.target instanceof Node &&
+        !cardRef.current?.contains(event.target)
+      ) {
+        setDetailsOpen(false);
+      }
+    }
+
+    document.addEventListener("pointerdown", closeOnOutsidePointer);
+    return () =>
+      document.removeEventListener("pointerdown", closeOnOutsidePointer);
+  }, [detailsOpen]);
+
+  return (
+    <header className="relative z-20 grid grid-cols-[48px_minmax(0,1fr)] items-start gap-2 py-2 sm:gap-3 sm:py-3">
+      <Button
+        type="button"
+        variant="text"
+        color="base"
+        size="icon-xl-2"
+        aria-label={stage === "payments" ? "Back to tickets" : "Back to seats"}
+        disabled={stage === "seats"}
+        onClick={() => {
+          setDetailsOpen(false);
+          setStage(stage === "payments" ? "tickets" : "seats");
+        }}
+        className="mt-3 rounded-full border border-neutral-700 bg-neutral-900 text-neutral-200 hover:border-neutral-500 hover:bg-neutral-700/30 hover:text-primary-100 focus-visible:ring-primary-500/50 disabled:opacity-80 sm:mt-4"
+      >
+        <ArrowLeft aria-hidden="true" className="size-5" />
+      </Button>
+
+      <div
+        ref={cardRef}
+        className="relative min-w-0"
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) {
+            setDetailsOpen(false);
+          }
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && detailsOpen) {
+            event.preventDefault();
+            setDetailsOpen(false);
+            triggerRef.current?.focus();
+          }
+        }}
+      >
+        <div
+          className={cn(
+            "group relative grid min-w-0 grid-cols-[48px_minmax(0,1fr)_32px] items-center gap-x-3 gap-y-3 rounded-lg border border-neutral-700/70 bg-neutral-900 p-3 transition-colors motion-reduce:transition-none sm:grid-cols-[56px_minmax(0,1fr)_40px] sm:gap-x-4 sm:gap-y-2 sm:p-4 lg:grid-cols-[64px_minmax(0,1fr)_140px] lg:gap-x-5 lg:p-5",
+            detailsOpen
+              ? "rounded-b-none border-b-transparent"
+              : "hover:border-neutral-500",
           )}
         >
-          <ArrowLeft className="size-[30px] text-primary-100" />
-        </button>
-        <div className={"flex flex-col relative"}>
-          {/* float part */}
-          <button
-            onClick={() => setChevronOpen((st) => !st)}
-            className={cn(
-              "rounded-md relative z-0 flex gap-1 items-center px-2 py-1 justify-between min-h-[42px] overflow-hidden",
-              chevronOpen && "rounded-b-none",
-            )}
-          >
-            {/* bg */}
-            <img
+          <div className="relative col-start-1 row-start-1 aspect-[2/3] w-12 self-start overflow-hidden rounded-sm border border-neutral-700/70 sm:row-span-2 sm:w-14 lg:w-16">
+            <Image
               src="/images/movie.jpg"
               alt=""
-              className="absolute -z-1 inset-0 blur-[5px] brightness-50 object-cover object-center size-full"
+              fill
+              sizes="(min-width: 1024px) 64px, (min-width: 640px) 56px, 48px"
+              loading="eager"
+              className="object-cover"
             />
-            <div>
-              <h6>How to train your dragon</h6>
+          </div>
+          <div className="col-start-2 row-start-1 min-w-0 sm:self-end">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <h1 className="min-w-0 max-w-full text-lg leading-snug tracking-tight wrap-anywhere sm:text-2xl">
+                How to Train Your Dragon
+              </h1>
               <PGRating>PG</PGRating>
             </div>
-            <span className="block size-[32px] flex items-center justify-center bg-neutral-800 rounded-full border-neutral-700 border">
+          </div>
+          <div
+            id="booking-summary"
+            className="col-span-3 flex min-w-0 flex-col gap-1.5 border-t border-neutral-700/60 pt-3 typo-body-s sm:col-span-1 sm:col-start-2 sm:row-start-2 sm:self-start sm:border-0 sm:pt-0 lg:flex-row lg:flex-wrap lg:gap-x-5"
+          >
+            <p className="flex min-w-0 items-start gap-2 text-neutral-200">
+              <CalendarDays
+                aria-hidden="true"
+                className="mt-0.5 size-4 shrink-0 text-neutral-300"
+              />
+              <span>
+                Tue, Oct 13 <span className="text-neutral-500">·</span> 2:00 PM
+              </span>
+            </p>
+            <p className="flex min-w-0 items-start gap-2 text-neutral-300">
+              <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+              <span className="wrap-anywhere">Regal Times Square</span>
+            </p>
+          </div>
+          <div
+            aria-hidden="true"
+            className="col-start-3 row-start-1 flex items-center justify-end gap-3 sm:row-span-2"
+          >
+            <span className="hidden typo-button-xs text-neutral-300 transition-colors group-hover:text-primary-100 lg:block">
+              Cinema details
+            </span>
+            <span
+              className={cn(
+                "flex size-8 shrink-0 items-center justify-center rounded-full border transition-colors motion-reduce:transition-none sm:size-10",
+                detailsOpen
+                  ? "border-primary-500/30 bg-primary-500/10 text-primary-500"
+                  : "border-neutral-700 text-neutral-200 group-hover:border-neutral-500 group-hover:text-primary-100",
+              )}
+            >
               <ChevronDown
+                aria-hidden="true"
                 className={cn(
-                  "size-[20px] text-primary-100 transition-transform",
-                  chevronOpen && "rotate-180",
+                  "size-4 transition-transform duration-200 motion-reduce:transition-none sm:size-5",
+                  detailsOpen && "rotate-180",
                 )}
               />
             </span>
-          </button>
-          {/* collapsible */}
-          <div
+          </div>
+          <button
+            ref={triggerRef}
+            type="button"
+            aria-label={
+              detailsOpen ? "Hide cinema details" : "Show cinema details"
+            }
+            aria-expanded={detailsOpen}
+            aria-controls="showtime-details"
+            aria-describedby="booking-summary"
+            onClick={() => setDetailsOpen((open) => !open)}
             className={cn(
-              "grid z-10 grid-rows-[0fr] top-full left-0 w-full grid-cols-1 transition-[grid-template-rows] duration-500 absolute",
-              chevronOpen && "grid-rows-[1fr]",
+              "absolute inset-0 z-10 cursor-pointer rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-inset",
+              detailsOpen && "rounded-b-none",
             )}
-          >
-            <div className="overflow-hidden pt-1">
-              <div className="bg-neutral-600/30 backdrop-blur-lg p-2 rounded-b-sm">
-                <div className="flex gap-3">
-                  <img
-                    src="/images/movie.jpg"
-                    alt=""
-                    className="w-[86px] rounded-sm"
+          />
+        </div>
+        <div
+          id="showtime-details"
+          inert={!detailsOpen}
+          aria-hidden={!detailsOpen}
+          className={cn(
+            "absolute inset-x-0 top-full z-20 grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none",
+            detailsOpen
+              ? "grid-rows-[1fr] opacity-100"
+              : "pointer-events-none grid-rows-[0fr] opacity-0",
+          )}
+        >
+          <div className="min-h-0 overflow-hidden rounded-b-lg shadow-xl shadow-black/40">
+            <div className="rounded-b-lg border border-t-0 border-neutral-700/70 bg-neutral-900 px-3 pb-4 sm:px-4 sm:pb-5 lg:px-5">
+              <dl className="grid gap-4 border-t border-neutral-700/60 pt-4 sm:grid-cols-2 sm:gap-6">
+                <div className="flex min-w-0 items-start gap-3">
+                  <MapPin
+                    aria-hidden="true"
+                    className="mt-0.5 size-4 shrink-0 text-primary-200"
                   />
-                  <div className="">
-                    <h6 className="mb-2">Tuesday October 13 at 2:00pm</h6>
-                    <div className="typo-body-s mb-2">
-                      <p>Regal Times Square</p>
-                      <p>247 W. 42nd St.</p>
-                    </div>
-                    <p className="typo-body-s">Auditorium 5</p>
+                  <div className="min-w-0">
+                    <dt className="typo-label-s uppercase text-neutral-300">
+                      Cinema address
+                    </dt>
+                    <dd className="mt-1 typo-body-s text-neutral-100 wrap-anywhere">
+                      247 W. 42nd St.
+                    </dd>
                   </div>
                 </div>
-              </div>
+                <div className="flex min-w-0 items-start gap-3">
+                  <Ticket
+                    aria-hidden="true"
+                    className="mt-0.5 size-4 shrink-0 text-primary-200"
+                  />
+                  <div className="min-w-0">
+                    <dt className="typo-label-s uppercase text-neutral-300">
+                      Screen
+                    </dt>
+                    <dd className="mt-1 typo-body-s text-neutral-100">
+                      Auditorium 5
+                    </dd>
+                  </div>
+                </div>
+              </dl>
             </div>
           </div>
         </div>
       </div>
-      {/* Select seats */}
-      {showByStage[stage].includes("seats") && (
-        <div
-          className={cn(
-            "flex flex-col pt-2 relative",
-            stage === "seats" && "grow",
-          )}
-        >
-          <button
-            onClick={() => setStage("seats")}
-            className="flex justify-between items-center w-full px-1 py-2 bg-neutral-900 rounded-t-sm"
-          >
-            <h5>Select seats</h5>
-            <ChevronUp
-              className={cn(
-                "size-[24px] text-primary-100",
-                stage !== "seats" && "rotate-180",
-              )}
-            />
-          </button>
-
-          {stage === "seats" && (
-            <>
-              <div>
-                <DateCarousel />
-              </div>
-              <div className="flex gap-2">
-                <TimeButton />
-                <TimeButton />
-                <TimeButton />
-              </div>
-              {!!seats.length && (
-                <button
-                  onClick={() => {
-                    setStage("tickets");
-                  }}
-                  className="absolute self-center bottom-0 z-1 mx-auto mb-5 bg-neutral-300/50 px-4 py-1 typo-button-xl text-[22px] h-[42px] flex items-center rounded-lg backdrop-blur-md border border-neutral-600"
-                >
-                  Book seats
-                </button>
-              )}
-              <SeatsGrid
-                selected={seats}
-                onSeatSelect={(sts) => {
-                  setSeats([...sts]);
-                }}
-              />
-            </>
-          )}
-        </div>
-      )}
-      {/* Select tickets */}
-      {showByStage[stage].includes("tickets") && (
-        <div
-          className={cn(
-            "flex flex-col pt-2 relative",
-            stage === "tickets" && "grow",
-          )}
-        >
-          <button
-            onClick={() => setStage("tickets")}
-            className="flex justify-between items-center w-full px-1 py-2 bg-neutral-900 rounded-t-sm"
-          >
-            <h5>Select tickets</h5>
-            <ChevronUp
-              className={cn(
-                "size-[24px] text-primary-100",
-                stage !== "tickets" && "rotate-180",
-              )}
-            />
-          </button>
-
-          {stage === "tickets" && (
-            <>
-              <div className="grow">
-                <div className="flex flex-col gap-3">
-                  <SelectTicket name="Adult" />
-                  <SelectTicket name="Children" />
-                  <SelectTicket description="" name="Senior" />
-                </div>
-              </div>
-              <div className="bg-neutral-900 flex justify-between">
-                <div className="font-manrope font-bold text-white text-[22px] py-1 px-2">
-                  <p className="text-[1.2em]">Total:</p>
-                  <p>$76.28</p>
-                </div>
-                <button
-                  onClick={() => {
-                    setStage("payments");
-                  }}
-                >
-                  Next
-                </button>
-              </div>
-            </>
-          )}
-        </div>
-      )}
-      {/* Payments */}
-      {showByStage[stage].includes("payments") && (
-        <div
-          className={cn(
-            "flex flex-col pt-2 relative",
-            stage === "payments" && "grow",
-          )}
-        >
-          <button
-            onClick={() => setStage("payments")}
-            className="flex justify-between items-center w-full px-1 py-2 bg-neutral-900 rounded-t-sm"
-          >
-            <h5>Pay for tickets</h5>
-            <ChevronUp
-              className={cn(
-                "size-[24px] text-primary-100",
-                stage !== "payments" && "rotate-180",
-              )}
-            />
-          </button>
-
-          {stage === "payments" && <></>}
-        </div>
-      )}
-    </div>
+    </header>
   );
 }

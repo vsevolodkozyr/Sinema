@@ -11,12 +11,21 @@ import {
 import { MovieCard } from "./MovieCard";
 import { Button } from "../ui/button";
 import { ChevronRight } from "lucide-react";
+import { useGetCards } from "@/src/hooks/useCards";
 
 interface Props {
   mb?: string;
 }
 
 export function MoviesSection({}: Props) {
+  const { data, error, isLoading } = useGetCards();
+
+  if (isLoading) return <p>Завантаження…</p>;
+  if (error) return <p>{error.message}</p>;
+  if (data?.length === 0 || !data) return <p>Фільмів поки немає</p>;
+
+  console.log(data);
+
   return (
     <div>
       <h4 className="mb-2 truncate">Currently In Cinemas</h4>
@@ -39,10 +48,10 @@ export function MoviesSection({}: Props) {
       </div>
       <Carousel className="w-full">
         <CarouselContent>
-          {[0, 5, 3, 1, 2, 23, 34, 45, 56, 10].map((item) => {
+          {data.map((item) => {
             return (
-              <CarouselItem key={item} className="basis-auto">
-                <MovieCard />
+              <CarouselItem key={item.id} className="basis-auto">
+                <MovieCard {...item} />
               </CarouselItem>
             );
           })}

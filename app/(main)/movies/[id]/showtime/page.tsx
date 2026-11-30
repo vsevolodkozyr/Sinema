@@ -10,7 +10,7 @@ import { Container } from "@/components/layouts/Container";
 import { PGRating } from "@/components/ui/PGRating";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import {
   SlidersHorizontal,
   ArrowLeft,

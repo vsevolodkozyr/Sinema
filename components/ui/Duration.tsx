@@ -1,9 +1,10 @@
+import { cn } from "@/lib/utils";
 import { durationToTime } from "@/src/utils/durationToTime";
-import { cn } from "cn";
+
 import { ClockFading } from "lucide-react";
 
 interface Props {
-  duration?: number; // seconds
+  duration?: number; // minutes
   className?: string;
 }
 
@@ -13,13 +14,13 @@ export function Duration({ duration = 0, className = "" }: Props) {
   return (
     <div
       className={cn(
-        "flex items-center gap-[6px] text-foreground shrink-0 text-[14px]",
+        "flex items-center gap-[6px] text-foreground shrink-0 typo-body-m leading-none",
         className,
       )}
     >
       <ClockFading className="size-[1em]" />
-      <p className="font-manrope text-[0.75em] leading-[1.4]">
-        {`${durationTime.hours}:${durationTime.minutes}`}
+      <p className="font-manrope text-[0.75em] leading-none">
+        {`${durationTime.hours}:${String(durationTime.minutes).padStart(2, "0")}`}
       </p>
     </div>
   );

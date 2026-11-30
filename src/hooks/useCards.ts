@@ -3,4 +3,5 @@
 import useSWR from "swr";
 import { getCards } from "../features/card/card.actions";
 
-export const useGetCards = () => useSWR(["movie-cards"], () => getCards());
+export const useGetCards = (release?: boolean) =>
+  useSWR(["movie-cards", `release-${release}`], () => getCards(release));

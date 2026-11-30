@@ -15,7 +15,7 @@ export function Footer() {
               <div className="flex flex-col gap-8">
                 <Logo />
                 <p className="typo-label-l text-neutral-200">
-                  Lorem Ipsum is simply dummy text of the printing and
+                  Lorem Ipsum is simply dummy text of the printing and
                   typesetting industry. Lorem Ipsum has been the industry&apos;s
                   standard dummy text ever since the 1500s, when an
                 </p>
@@ -30,11 +30,14 @@ export function Footer() {
             </div>
           </div>
         </Container>
-        <img
-          className="w-full max-h-[351px] object-cover"
-          src="/images/footer.png"
-          alt=""
-        />
+        <div className="w-full h-[351px] relative z-0 opacity-35">
+          <div className="z-2 absolute inset-0 bg-linear-to-b from-10% to-100% from-black to-transparent"></div>
+          <img
+            className="object-cover size-full absolute object-[50%_65%] z-1"
+            src="/images/footer2.jpg"
+            alt=""
+          />
+        </div>
       </div>
     </footer>
   );

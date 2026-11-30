@@ -4,13 +4,23 @@ import { RowDataPacket } from "mysql2";
 import { IMovieCardRaw } from "./movie.types";
 
 export const movieRepository = {
-  async findCards({ limit, offset }: { limit: number; offset: number }) {
+  async findCards({
+    limit,
+    offset,
+    released = true,
+  }: {
+    limit: number;
+    offset: number;
+    released: boolean;
+  }) {
+    const today = new Date().toISOString().substring(0, 10);
     const [rows] = await db.query<RowDataPacket[]>(
       `SELECT m.movie_id,
        m.title,
        m.poster_url,
        m.duration_minutes,
        m.trailer_url,
+       m.release_date,
        ar.code AS age_rating,
        COALESCE((
          SELECT JSON_ARRAYAGG(g.name)
@@ -20,6 +30,7 @@ export const movieRepository = {
        ), JSON_ARRAY()) AS genres
   FROM movie as m
   LEFT JOIN age_rating as ar ON ar.age_rating_id = m.age_rating_id
+  WHERE m.release_date ${released ? "<=" : ">"} '${today}'
  ORDER BY m.movie_id
  LIMIT ? OFFSET ?;`,
       [limit, offset],

@@ -1,7 +1,7 @@
-import { Logo } from "@/components/ui/Logo";
+import { Logo } from "@/src/components/ui/Logo";
 
 import Link from "next/link";
-import { SignUpForm } from "@/components/feature/SignUpForm";
+import { SignUpForm } from "@/src/components/feature/SignUpForm";
 
 export default function page() {
   return (

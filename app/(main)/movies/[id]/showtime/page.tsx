@@ -1,16 +1,16 @@
 "use client";
 
-import { DateCarousel } from "@/components/feature/DateCarousel";
-import { Seat, SeatsGrid } from "@/components/feature/SeatsGrid";
-import { SelectTicket } from "@/components/feature/SelectTicket";
-import { TimeButton } from "@/components/feature/TimeButton";
-import { TimeHero } from "@/components/feature/TimeHero";
-import { TimeSelectionCard } from "@/components/feature/TimeSelectionCard";
-import { Container } from "@/components/layouts/Container";
-import { PGRating } from "@/components/ui/PGRating";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
+import { DateCarousel } from "@/src/components/feature/DateCarousel";
+import { Seat, SeatsGrid } from "@/src/components/feature/SeatsGrid";
+import { SelectTicket } from "@/src/components/feature/SelectTicket";
+import { TimeButton } from "@/src/components/feature/TimeButton";
+import { TimeHero } from "@/src/components/feature/TimeHero";
+import { TimeSelectionCard } from "@/src/components/feature/TimeSelectionCard";
+import { Container } from "@/src/components/layouts/Container";
+import { PGRating } from "@/src/components/ui/PGRating";
+import { Button } from "@/src/components/ui/button";
+import { Input } from "@/src/components/ui/input";
+import { cn } from "@/src/lib/utils";
 import {
   SlidersHorizontal,
   ArrowLeft,

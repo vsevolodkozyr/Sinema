@@ -1,9 +1,9 @@
 "use client";
 
-import { MainHero } from "@/components/feature/MainHero";
-import { MoviesSection } from "@/components/feature/MoviesSection";
-import { Container } from "@/components/layouts/Container";
-import { useGetCards } from "@/src/hooks/useCards";
+import { MainHero } from "@/src/components/feature/MainHero";
+import { MoviesSection } from "@/src/features/movies/components/MoviesSection";
+import { Container } from "@/src/components/layouts/Container";
+import { useGetCards } from "@/src/features/movies/useCards";
 
 export default function Page() {
   const currentlyCinema = useGetCards(true);

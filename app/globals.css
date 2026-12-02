@@ -258,6 +258,7 @@
   }
   h4 {
     font-size: 32px;
+    font-size: clamp(1.25rem, 1.036rem + 1.071vw, 2rem);
   }
   h5 {
     font-size: 20px;

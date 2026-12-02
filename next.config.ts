@@ -12,6 +12,14 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  experimental: {
+    serverActions: {
+      allowedOrigins: [
+        "localhost:3000",
+        "https://0tkw7nxr-3000.eun1.devtunnels.ms",
+      ],
+    },
+  },
 };
 
 export default nextConfig;

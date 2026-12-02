@@ -1,4 +1,4 @@
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 interface Props {
   backImageSrc?: string;
@@ -8,7 +8,7 @@ interface Props {
 }
 
 export function Hero({
-  backImageSrc = "/images/hero.png",
+  backImageSrc = "/images/hero2.jpg",
   contentContainerClass = "",
   dark = false,
   children,

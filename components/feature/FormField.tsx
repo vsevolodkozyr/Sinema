@@ -6,7 +6,7 @@ import {
   FieldLabel,
   FieldSet,
 } from "@/components/ui/field";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 export interface FormFieldProps {
   label?: string;

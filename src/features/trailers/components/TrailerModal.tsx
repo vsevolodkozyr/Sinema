@@ -1,9 +1,9 @@
 "use client";
 
 import { X } from "lucide-react";
-import { Button } from "@/src/components/ui/button";
-import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/src/components/ui/dialog";
-import { useTrailerModal } from "@/src/features/trailers/store/useTrailerModal";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { useTrailerModal } from "@/features/trailers/store/useTrailerModal";
 import { Trailer } from "./Trailer";
 
 export function TrailerModal() {

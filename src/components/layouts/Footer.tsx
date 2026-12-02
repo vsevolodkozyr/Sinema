@@ -1,8 +1,8 @@
-import { FooterNav } from "@/src/components/layouts/FooterNav";
-import { Logo } from "@/src/components/layouts/Logo";
-import { Rights } from "@/src/components/layouts/Rights";
-import { Socials } from "@/src/components/layouts/Socials";
-import { Container } from "@/src/components/layouts/Container";
+import { FooterNav } from "@/components/layouts/FooterNav";
+import { Logo } from "@/components/layouts/Logo";
+import { Rights } from "@/components/layouts/Rights";
+import { Socials } from "@/components/layouts/Socials";
+import { Container } from "@/components/layouts/Container";
 
 export function Footer() {
   return (

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cn } from "@/src/lib/utils";
+import { cn } from "@/lib/utils";
 import { cva, VariantProps } from "class-variance-authority";
 import { Input as InputPrimitive } from "@base-ui/react/input";
 

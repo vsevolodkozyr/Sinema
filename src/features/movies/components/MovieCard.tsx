@@ -1,13 +1,13 @@
-import { IMovieCard } from "@/src/server/modules/movies";
+import { IMovieCard } from "@/server/modules/movies";
 import { Duration } from "../../../components/ui/Duration";
 import { PGRating } from "./PGRating";
 import { Rating } from "../../../components/ui/Rating";
 import { Button } from "../../../components/ui/button";
-import { cn } from "@/src/lib/utils";
+import { cn } from "@/lib/utils";
 import Link from "next/link";
-import { useTrailerModal } from "@/src/features/trailers/store/useTrailerModal";
+import { useTrailerModal } from "@/features/trailers/store/useTrailerModal";
 import { useCallback, useMemo } from "react";
-import { getDate } from "@/src/lib/date";
+import { getDate } from "@/lib/date";
 import { getTrailerIdFromUrl } from "../../trailers/lib/getTrailerIdFromUrl";
 
 export function MovieCard({

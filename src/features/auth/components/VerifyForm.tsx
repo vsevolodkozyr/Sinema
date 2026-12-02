@@ -5,8 +5,8 @@ import {
   InputOTP,
   InputOTPGroup,
   InputOTPSlot,
-} from "@/src/components/ui/input-otp";
-import { Button } from "@/src/components/ui/button";
+} from "@/components/ui/input-otp";
+import { Button } from "@/components/ui/button";
 
 export interface VerifyForm {
   code: string;

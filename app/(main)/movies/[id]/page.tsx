@@ -1,11 +1,11 @@
-import { CastCard } from "@/src/features/movies/components/CastCard";
-import { MovieHero } from "@/src/features/movies/components/MovieHero";
+import { CastCard } from "@/features/movies/components/CastCard";
+import { MovieHero } from "@/features/movies/components/MovieHero";
 import {
   SectionSlider,
   SectionSliderItem,
-} from "@/src/components/layouts/SectionSlider";
-import { Container } from "@/src/components/layouts/Container";
-import { Button } from "@/src/components/ui/button";
+} from "@/components/layouts/SectionSlider";
+import { Container } from "@/components/layouts/Container";
+import { Button } from "@/components/ui/button";
 import { Heart, Ticket } from "lucide-react";
 
 export default function page() {

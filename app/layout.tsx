@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Inter, Manrope } from "next/font/google";
 import "./globals.css";
-import { cn } from "@/src/lib/utils";
-import { ModalProvider } from "@/src/providers/ModalProvider";
+import { cn } from "@/lib/utils";
+import { ModalProvider } from "@/providers/ModalProvider";
 
 const FInter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const FManrope = Manrope({ subsets: ["latin"], variable: "--font-manrope" });

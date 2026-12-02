@@ -13,7 +13,7 @@ import {
   DrawerHeader,
   DrawerTrigger,
 } from "../ui/drawer";
-import { cn } from "@/src/lib/utils";
+import { cn } from "@/lib/utils";
 
 const nav = [
   { name: "Movies", href: "/movies" },

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import PlayIcon from "../../../../public/icons/play.svg";
-import { cn } from "@/src/lib/utils";
+import { cn } from "@/lib/utils";
 
 export function Trailer({
   autoplay = false,

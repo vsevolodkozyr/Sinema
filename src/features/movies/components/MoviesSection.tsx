@@ -12,7 +12,7 @@ import { MovieCard } from "./MovieCard";
 import { Button } from "../../../components/ui/button";
 import { ChevronRight } from "lucide-react";
 import { Skeleton } from "../../../components/ui/skeleton";
-import { IMovieCard } from "@/src/server/modules/movies";
+import { IMovieCard } from "@/server/modules/movies";
 import { SWRResponse } from "swr";
 
 interface Props {

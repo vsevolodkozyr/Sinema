@@ -5,8 +5,8 @@ import {
   FieldGroup,
   FieldLabel,
   FieldSet,
-} from "@/src/components/ui/field";
-import { cn } from "@/src/lib/utils";
+} from "@/components/ui/field";
+import { cn } from "@/lib/utils";
 
 export interface FormFieldProps {
   label?: string;

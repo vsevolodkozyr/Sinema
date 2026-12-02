@@ -1,16 +1,16 @@
 "use client";
 
-import { DateCarousel } from "@/src/features/showtimes";
-import { Seat, SeatsGrid } from "@/src/features/booking/components/SeatsGrid";
-import { SelectTicket } from "@/src/features/booking/components/SelectTicket";
-import { TimeButton } from "@/src/features/showtimes/components/TimeButton";
-import { TimeHero } from "@/src/features/showtimes";
-import { TimeSelectionCard } from "@/src/features/showtimes";
-import { Container } from "@/src/components/layouts/Container";
-import { PGRating } from "@/src/features/movies/components/PGRating";
-import { Button } from "@/src/components/ui/button";
-import { Input } from "@/src/components/ui/input";
-import { cn } from "@/src/lib/utils";
+import { DateCarousel } from "@/features/showtimes";
+import { Seat, SeatsGrid } from "@/features/booking/components/SeatsGrid";
+import { SelectTicket } from "@/features/booking/components/SelectTicket";
+import { TimeButton } from "@/features/showtimes/components/TimeButton";
+import { TimeHero } from "@/features/showtimes";
+import { TimeSelectionCard } from "@/features/showtimes";
+import { Container } from "@/components/layouts/Container";
+import { PGRating } from "@/features/movies/components/PGRating";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 import {
   SlidersHorizontal,
   ArrowLeft,

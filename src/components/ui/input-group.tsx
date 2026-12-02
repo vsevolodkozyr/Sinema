@@ -3,11 +3,11 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Input as InputPrimitive } from "@base-ui/react/input";
-import { cn } from "@/src/lib/utils";
+import { cn } from "@/lib/utils";
 
-import { Button } from "@/src/components/ui/button";
+import { Button } from "@/components/ui/button";
 
-import { Textarea } from "@/src/components/ui/textarea";
+import { Textarea } from "@/components/ui/textarea";
 import { Input, inputVariants } from "./input";
 
 function InputGroup({

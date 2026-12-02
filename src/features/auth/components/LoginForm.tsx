@@ -1,11 +1,12 @@
 "use client";
 
 import { Controller, useForm } from "react-hook-form";
-import { FieldSet } from "@/src/components/ui/field";
-import { FormField } from "@/src/components/ui/FormField";
-import { InputGroup, InputGroupInput } from "@/src/components/ui/input-group";
-import { PasswordInput } from "@/src/features/auth";
-import { Button } from "@/src/components/ui/button";
+import { FieldSet } from "@/components/ui/field";
+import { FormField } from "@/components/ui/FormField";
+import { InputGroup, InputGroupInput } from "@/components/ui/input-group";
+
+import { Button } from "@/components/ui/button";
+import { PasswordInput } from "./PasswordInput";
 
 export interface LoginForm {
   email: string;

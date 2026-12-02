@@ -1,4 +1,4 @@
-import { cn } from "@/src/lib/utils";
+import { cn } from "@/lib/utils";
 import LogoIcon from "../../../public/icons/logo.svg";
 import LogoText from "../../../public/icons/logoText.svg";
 import Link from "next/link";

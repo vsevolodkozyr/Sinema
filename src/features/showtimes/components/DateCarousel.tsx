@@ -5,7 +5,7 @@ import {
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
-} from "@/src/components/ui/carousel";
+} from "@/components/ui/carousel";
 import { DateItem } from "./DateItem";
 
 const dateList = [

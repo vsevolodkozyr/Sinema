@@ -1,9 +1,9 @@
-import { Container } from "@/src/components/layouts/Container";
-import { Hero } from "@/src/components/layouts/Hero";
-import { Duration } from "@/src/components/ui/Duration";
-import { PGRating } from "@/src/features/movies";
-import { Rating } from "@/src/components/ui/Rating";
-import { Button } from "@/src/components/ui/button";
+import { Container } from "@/components/layouts/Container";
+import { Hero } from "@/components/layouts/Hero";
+import { Duration } from "@/components/ui/Duration";
+import { PGRating } from "@/features/movies";
+import { Rating } from "@/components/ui/Rating";
+import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import Link from "next/link";
 

@@ -1,4 +1,4 @@
-import { Container } from "@/src/components/layouts/Container";
+import { Container } from "@/components/layouts/Container";
 
 export default function layout({ children }: { children: React.ReactNode }) {
   return (

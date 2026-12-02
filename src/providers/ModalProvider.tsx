@@ -1,4 +1,4 @@
-import { TrailerModal } from "@/src/features/trailers";
+import { TrailerModal } from "@/features/trailers";
 
 export function ModalProvider() {
   return (

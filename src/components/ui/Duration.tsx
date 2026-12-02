@@ -1,5 +1,5 @@
-import { cn } from "@/src/lib/utils";
-import { durationToTime } from "@/src/lib/durationToTime";
+import { cn } from "@/lib/utils";
+import { durationToTime } from "@/lib/durationToTime";
 
 import { ClockFading } from "lucide-react";
 

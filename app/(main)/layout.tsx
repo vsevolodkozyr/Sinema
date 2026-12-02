@@ -1,5 +1,5 @@
-import { Footer } from "@/src/components/layouts/Footer";
-import { Header } from "@/src/components/layouts/Header";
+import { Footer } from "@/components/layouts/Footer";
+import { Header } from "@/components/layouts/Header";
 
 export default function layout({ children }: { children: React.ReactNode }) {
   return (

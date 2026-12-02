@@ -1,7 +1,7 @@
 import { ArrowRight } from "lucide-react";
-import { Container } from "../layouts/Container";
-import { Button } from "../ui/button";
-import { Hero } from "./Hero";
+import { Container } from "./layouts/Container";
+import { Button } from "./ui/button";
+import { Hero } from "./layouts/Hero";
 
 export function MainHero() {
   return (

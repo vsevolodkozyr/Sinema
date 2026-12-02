@@ -1,13 +1,13 @@
 "use client";
 
-import { DateCarousel } from "@/src/components/feature/DateCarousel";
-import { Seat, SeatsGrid } from "@/src/components/feature/SeatsGrid";
-import { SelectTicket } from "@/src/components/feature/SelectTicket";
-import { TimeButton } from "@/src/components/feature/TimeButton";
-import { TimeHero } from "@/src/components/feature/TimeHero";
-import { TimeSelectionCard } from "@/src/components/feature/TimeSelectionCard";
+import { DateCarousel } from "@/src/features/showtimes";
+import { Seat, SeatsGrid } from "@/src/features/booking/components/SeatsGrid";
+import { SelectTicket } from "@/src/features/booking/components/SelectTicket";
+import { TimeButton } from "@/src/features/showtimes/components/TimeButton";
+import { TimeHero } from "@/src/features/showtimes";
+import { TimeSelectionCard } from "@/src/features/showtimes";
 import { Container } from "@/src/components/layouts/Container";
-import { PGRating } from "@/src/components/ui/PGRating";
+import { PGRating } from "@/src/features/movies/components/PGRating";
 import { Button } from "@/src/components/ui/button";
 import { Input } from "@/src/components/ui/input";
 import { cn } from "@/src/lib/utils";

@@ -3,7 +3,7 @@
 import { Clapperboard, Ticket } from "lucide-react";
 import { Container } from "../../../components/layouts/Container";
 import { Button } from "../../../components/ui/button";
-import { Hero } from "../../../components/feature/Hero";
+import { Hero } from "../../../components/layouts/Hero";
 import { Trailer } from "@/src/features/trailers";
 import { useTrailerModal } from "@/src/features/trailers/store/useTrailerModal";
 

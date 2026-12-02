@@ -1,5 +1,5 @@
-import { VerifyForm } from "@/src/components/feature/VerifyForm";
-import { Logo } from "@/src/components/ui/Logo";
+import { Logo } from "@/src/components/layouts/Logo";
+import { VerifyForm } from "@/src/features/auth";
 
 export default function page() {
   return (

@@ -7,13 +7,13 @@ import {
   FieldPath,
   FieldValues,
 } from "react-hook-form";
-import { FormField } from "./FormField";
+import { FormField } from "@/src/components/ui/FormField";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
-} from "../ui/input-group";
+} from "@/src/components/ui/input-group";
 import { Eye, EyeOff } from "lucide-react";
 
 interface PasswordInputProps<

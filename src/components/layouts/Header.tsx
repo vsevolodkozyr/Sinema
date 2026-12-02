@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Button } from "../ui/button";
-import { Logo } from "../ui/Logo";
+import { Logo } from "./Logo";
 import { Container } from "./Container";
 import { DoorOpen, Lock, Menu, Search, User } from "lucide-react";
 import {

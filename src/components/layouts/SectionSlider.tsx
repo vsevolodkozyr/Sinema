@@ -8,7 +8,6 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "../ui/carousel";
-import { MovieCard } from "../../features/movies/components/MovieCard";
 import { Button } from "../ui/button";
 import { ChevronRight } from "lucide-react";
 

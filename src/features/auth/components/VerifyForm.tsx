@@ -1,8 +1,12 @@
 "use client";
 
 import { useForm } from "react-hook-form";
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "../ui/input-otp";
-import { Button } from "../ui/button";
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSlot,
+} from "@/src/components/ui/input-otp";
+import { Button } from "@/src/components/ui/button";
 
 export interface VerifyForm {
   code: string;

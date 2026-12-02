@@ -3,7 +3,7 @@ import { MovieHero } from "@/src/features/movies/components/MovieHero";
 import {
   SectionSlider,
   SectionSliderItem,
-} from "@/src/components/feature/SectionSlider";
+} from "@/src/components/layouts/SectionSlider";
 import { Container } from "@/src/components/layouts/Container";
 import { Button } from "@/src/components/ui/button";
 import { Heart, Ticket } from "lucide-react";

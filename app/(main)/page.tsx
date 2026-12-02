@@ -8,7 +8,6 @@ import { useGetCards } from "@/src/hooks/useCards";
 export default function Page() {
   const currentlyCinema = useGetCards(true);
   const currentlyInCinema = currentlyCinema.data;
-  console.log(currentlyInCinema);
   
   const releaseCinema = useGetCards(false);
   const releaseInCinema = releaseCinema.data;

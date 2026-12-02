@@ -1,3 +1,7 @@
+export default function page() {
+  return <div>page</div>;
+}
+
 // import Link from "next/link";
 // import { Container } from "@/components/layouts/Container";
 // import { MoviesSection } from "@/components/feature/MoviesSection";

@@ -18,7 +18,7 @@ export function MovieCard({
   releaseDate,
   genres,
 }: IMovieCard) {
-  const released = getDate(releaseDate) < getDate();
+  const released = getDate(releaseDate) <= getDate();
 
   const onOpen = useTrailerModal((state) => state.openTrailer);
   const trailerId = getTrailerIdFromUrl(trailerUrl);

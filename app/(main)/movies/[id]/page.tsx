@@ -1,9 +1,9 @@
-import { CastCard } from "@/components/feature/CastCard";
-import { MovieHero } from "@/components/feature/MovieHero";
+import { CastCard } from "@/features/movies/components/CastCard";
+import { MovieHero } from "@/features/movies/components/MovieHero";
 import {
   SectionSlider,
   SectionSliderItem,
-} from "@/components/feature/SectionSlider";
+} from "@/components/layouts/SectionSlider";
 import { Container } from "@/components/layouts/Container";
 import { Button } from "@/components/ui/button";
 import { Heart, Ticket } from "lucide-react";

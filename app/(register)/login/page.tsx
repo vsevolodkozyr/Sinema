@@ -1,5 +1,5 @@
-import { LoginForm } from "@/components/feature/LoginForm";
-import { Logo } from "@/components/ui/Logo";
+import { LoginForm } from "@/features/auth";
+import { Logo } from "@/components/layouts/Logo";
 import Link from "next/link";
 
 export default function page() {

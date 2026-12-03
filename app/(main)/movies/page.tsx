@@ -5,7 +5,7 @@ export default function page() {
 // import Link from "next/link";
 // import { Container } from "@/components/layouts/Container";
 // import { MoviesSection } from "@/components/feature/MoviesSection";
-// import { collectionLinks } from "@/src/features/card/catalog";
+// import { collectionLinks } from "@/features/card/catalog";
 // import { cn, getDate } from "@/lib/utils";
 
 // export const metadata = { title: "Movie catalogue | Sinema" };

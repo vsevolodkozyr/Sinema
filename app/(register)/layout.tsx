@@ -1,6 +1,17 @@
 import { Container } from "@/components/layouts/Container";
+import { redirect } from "next/navigation";
+import { getSession } from "@/server/modules/auth/auth.guards";
+export default async function layout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const session = await getSession();
 
-export default function layout({ children }: { children: React.ReactNode }) {
+  if (session) {
+    redirect("/");
+  }
+
   return (
     <div className="min-h-dvh flex">
       <Container className=" pt-10 mb-10 items-center flex relative justify-center md:justify-start z-3">

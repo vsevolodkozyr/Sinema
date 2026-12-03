@@ -1,11 +1,16 @@
 import { requireAdmin } from "@/server/modules/auth";
+import { redirect } from "next/navigation";
 
 export default async function layout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  await requireAdmin();
+  try {
+    await requireAdmin();
+  } catch {
+    redirect("/");
+  }
 
   return (
     <div>

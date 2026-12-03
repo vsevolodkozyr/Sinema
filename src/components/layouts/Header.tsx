@@ -5,7 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Button } from "../ui/button";
 import { Logo } from "./Logo";
 import { Container } from "./Container";
-import { DoorOpen, Lock, Menu, Search, User } from "lucide-react";
+import { DoorOpen, Lock, LogOut, Menu, Search, User } from "lucide-react";
 import {
   Drawer,
   DrawerContent,
@@ -16,6 +16,8 @@ import {
 import { cn } from "@/lib/utils";
 
 import { useAuth } from "@/features/auth/hooks/useAuth";
+import { authClient } from "@/features/auth/api/auth-client";
+import { useRouter } from "next/navigation";
 
 const nav = [
   { name: "Movies", href: "/movies" },
@@ -179,6 +181,18 @@ function NoUser() {
 }
 
 function IsUser() {
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    await authClient.signOut({
+      fetchOptions: {
+        onSuccess: () => {
+          router.refresh();
+        },
+      },
+    });
+  };
+
   return (
     <div className="flex gap-4 items-center min-w-0 max-w-[200px] ml-2">
       <Avatar className={"flex-none size-8 sm:size-10"}>
@@ -188,6 +202,15 @@ function IsUser() {
       <p className="truncate typo-button-l font-normal shrink min-w-0 hidden sm:block">
         Seva UserSeva UserSeva UserSeva UserSeva UserSeva UserSeva User
       </p>
+
+      <Button
+        onClick={handleLogout}
+        variant={"text"}
+        color={"base"}
+        size={"icon-xl-2"}
+      >
+        <LogOut />
+      </Button>
     </div>
   );
 }

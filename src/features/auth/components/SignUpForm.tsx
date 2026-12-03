@@ -9,7 +9,8 @@ import {
 } from "../../../components/ui/input-group";
 import { PasswordInput } from "./PasswordInput";
 import { Button } from "../../../components/ui/button";
-
+import { useRouter } from "next/navigation";
+import { authClient } from "@/features/auth/api/auth-client";
 export interface RegisterForm {
   email: string;
   password: string;
@@ -17,13 +18,16 @@ export interface RegisterForm {
   confirmPassword: string;
 }
 export function SignUpForm() {
+  const router = useRouter();
+
   const {
-    register,
     handleSubmit,
-    formState: { errors },
-    reset,
+    formState: { errors, isSubmitting },
     control,
     watch,
+    setError,
+    clearErrors,
+    getValues,
   } = useForm<RegisterForm>({
     defaultValues: {
       email: "",
@@ -33,13 +37,56 @@ export function SignUpForm() {
     },
   });
 
-  const onSubmit = (data: RegisterForm) => {
-    console.log("Form Data Submitted:", data);
+  const onSubmit = async (values: RegisterForm) => {
+    clearErrors("root");
 
-    reset();
+    try {
+      const { error } = await authClient.signUp.email({
+        email: values.email.trim(),
+        username: values.username.trim(),
+        name: values.username.trim(),
+        password: values.password,
+      });
 
-    setTimeout(() => {}, 3000);
+      if (error) {
+        switch (error.code) {
+          case "USERNAME_IS_ALREADY_TAKEN":
+            setError("username", {
+              type: "server",
+              message: "This username is already taken.",
+            });
+            break;
+
+          case "USER_ALREADY_EXISTS":
+            setError("email", {
+              type: "server",
+              message: "Unable to register with this email.",
+            });
+            break;
+
+          default:
+            setError("root.server", {
+              type: "server",
+              message:
+                error.status === 429
+                  ? "Too many attempts. Please try again later."
+                  : "Unable to create your account. Please try again.",
+            });
+        }
+
+        return;
+      }
+
+      router.replace("/");
+      router.refresh();
+    } catch {
+      setError("root.server", {
+        type: "network",
+        message: "Unable to connect. Please try again.",
+      });
+    }
   };
+
   const passwordValue = watch("password");
   return (
     <form onSubmit={handleSubmit(onSubmit)} className={`w-full`}>
@@ -52,6 +99,14 @@ export function SignUpForm() {
             minLength: {
               value: 3,
               message: "Username must be at least 3 characters",
+            },
+            maxLength: {
+              value: 30,
+              message: "Username must not exceed 30 characters",
+            },
+            pattern: {
+              value: /^[a-zA-Z0-9_.]+$/,
+              message: "Use letters, numbers, underscores or dots",
             },
           }}
           render={({ field, fieldState }) => {
@@ -139,7 +194,7 @@ export function SignUpForm() {
           rules={{
             required: "Please confirm your password",
             validate: (value) =>
-              value === passwordValue || "Passwords do not match",
+              value === getValues("password") || "Passwords do not match",
           }}
           render={({ field, fieldState }) => {
             return (
@@ -153,8 +208,18 @@ export function SignUpForm() {
             );
           }}
         />
-        <Button type="submit" size={"xl-3"} className={"w-full mb-3"}>
-          Sign up
+        {errors.root?.server?.message && (
+          <p role="alert" className="typo-label-s text-error-500">
+            {errors.root.server.message}
+          </p>
+        )}
+        <Button
+          type="submit"
+          size="xl-3"
+          className="w-full mb-3"
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? "Creating account..." : "Sign up"}
         </Button>
       </FieldSet>
     </form>

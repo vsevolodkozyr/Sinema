@@ -57,19 +57,21 @@ export function PasswordInput<
         aria-invalid={fieldState.invalid}
       >
         <InputGroupInput
+          id={field.name}
           type={showPassword ? "text" : "password"}
           {...field}
           {...props}
         />
         <InputGroupAddon align={"inline-end"}>
           <InputGroupButton
+            type="button"
+            aria-label={showPassword ? "Hide password" : "Show password"}
             variant={"text"}
             color={"base"}
             onClick={(e) => {
               e.preventDefault();
               setShowPassword((state) => !state);
             }}
-            aria-label="Show password"
           >
             {showPassword ? <Eye /> : <EyeOff />}
           </InputGroupButton>

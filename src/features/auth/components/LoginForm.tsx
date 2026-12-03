@@ -7,19 +7,21 @@ import { InputGroup, InputGroupInput } from "@/components/ui/input-group";
 
 import { Button } from "@/components/ui/button";
 import { PasswordInput } from "./PasswordInput";
-
+import { useRouter } from "next/navigation";
+import { authClient } from "@/features/auth/api/auth-client";
 export interface LoginForm {
   email: string;
   password: string;
 }
 export function LoginForm() {
+  const router = useRouter();
+
   const {
-    register,
     handleSubmit,
-    formState: { errors },
-    reset,
+    formState: { errors, isSubmitting },
     control,
-    watch,
+    setError,
+    clearErrors,
   } = useForm<LoginForm>({
     defaultValues: {
       email: "",
@@ -27,13 +29,39 @@ export function LoginForm() {
     },
   });
 
-  const onSubmit = (data: LoginForm) => {
-    console.log("Form Data Submitted:", data);
+  const onSubmit = async (values: LoginForm) => {
+    clearErrors("root");
 
-    reset();
+    try {
+      const { error } = await authClient.signIn.email({
+        email: values.email.trim(),
+        password: values.password,
+      });
 
-    setTimeout(() => {}, 3000);
+      if (error) {
+        setError("root.server", {
+          type: "server",
+          message:
+            error.status === 401
+              ? "Invalid email or password."
+              : error.status === 429
+                ? "Too many attempts. Please try again later."
+                : "Unable to log in. Please try again.",
+        });
+
+        return;
+      }
+
+      router.replace("/");
+      router.refresh();
+    } catch {
+      setError("root.server", {
+        type: "network",
+        message: "Unable to connect. Please try again.",
+      });
+    }
   };
+
   return (
     <form onSubmit={handleSubmit(onSubmit)} className={`w-full`}>
       <FieldSet className="gap-2">
@@ -87,14 +115,26 @@ export function LoginForm() {
                 field={field}
                 fieldState={fieldState}
                 label="Password"
-                placeholder="Create a password"
+                placeholder="Enter your password"
+                hideDescription
               />
             );
           }}
         />
 
-        <Button type="submit" size={"xl-3"} className={"w-full mb-3"}>
-          Log in
+        {errors.root?.server?.message && (
+          <p role="alert" className="typo-label-s text-error-500">
+            {errors.root.server.message}
+          </p>
+        )}
+
+        <Button
+          type="submit"
+          size="xl-3"
+          className="w-full mb-3"
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? "Logging in..." : "Log in"}
         </Button>
       </FieldSet>
     </form>

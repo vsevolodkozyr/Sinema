@@ -15,13 +15,16 @@ import {
 } from "../ui/drawer";
 import { cn } from "@/lib/utils";
 
+import { useAuth } from "@/features/auth/hooks/useAuth";
+
 const nav = [
   { name: "Movies", href: "/movies" },
   { name: "Cinemas", href: "/cinemas" },
 ];
 
 export function Header() {
-  const user = false;
+  const { user, isPending, error, refetch } = useAuth();
+  console.log(user);
 
   return (
     <header className="w-full shrink-0 fixed pt-6 z-100">
@@ -58,8 +61,20 @@ export function Header() {
                 <div className="h-full w-px bg-neutral-400"></div>
               </div>
               <div className={cn("flex shrink min-w-0", user && "gap-3")}>
-                {!user && <NoUser />}
-                {user && <IsUser />}
+                {isPending && (
+                  <div
+                    aria-label="Loading session"
+                    className="size-10 rounded-full bg-neutral-700 animate-pulse"
+                  />
+                )}
+
+                {!isPending && error && (
+                  <Button variant="text" color="base" onClick={() => refetch()}>
+                    Retry
+                  </Button>
+                )}
+
+                {!isPending && !error && (user ? <IsUser /> : <NoUser />)}
                 <div className="lg:hidden">
                   <Drawer showSwipeHandle>
                     <DrawerTrigger

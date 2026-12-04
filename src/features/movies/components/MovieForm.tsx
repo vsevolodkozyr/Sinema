@@ -15,11 +15,14 @@ import {
 } from "@/components/ui/combobox";
 import { FieldSet } from "@/components/ui/field";
 import { FormField } from "@/components/ui/FormField";
+import { Input } from "@/components/ui/input";
 import { InputGroup, InputGroupInput } from "@/components/ui/input-group";
 import { Textarea } from "@/components/ui/textarea";
 
 import { useRouter } from "next/navigation";
-import { Controller, useForm } from "react-hook-form";
+import { useMemo } from "react";
+import { Controller, useForm, type Control } from "react-hook-form";
+import type { SWRResponse } from "swr";
 import type { IAgeRating } from "@/server/modules/movies/movie.types";
 import { useMovieParams } from "../hooks/useMovieParams";
 import {
@@ -33,46 +36,145 @@ interface MovieForm {
   duration: number;
   releaseDate: string;
   ageRatingId: number | null;
-  movieLanguages: { languageCode: string; isActive: number }[];
+  movieLanguages: string[];
   movieGenres: string[];
   movieCountries: string[];
   posterUrl: string;
   trailerUrl: string;
 }
 
+type OptionsRequest<T> = Pick<
+  SWRResponse<T>,
+  "data" | "error" | "isLoading" | "isValidating" | "mutate"
+>;
+
+function optionFeedback<T>(label: string, request: OptionsRequest<T>) {
+  if (!request.data && (request.isLoading || request.isValidating)) {
+    return { description: `Loading ${label}…` };
+  }
+  if (!request.data && request.error) {
+    return {
+      description: `Couldn't load ${label}.`,
+      renderNextToDesc: (
+        <Button
+          type="button"
+          variant="text"
+          onClick={() => void request.mutate()}
+        >
+          Retry
+        </Button>
+      ),
+    };
+  }
+  return {};
+}
+
+function CountryLanguageField({
+  control,
+  name,
+  label,
+  request,
+}: {
+  control: Control<MovieForm>;
+  name: "movieCountries" | "movieLanguages";
+  label: "Countries" | "Languages";
+  request: OptionsRequest<Record<string, { name: string; native: string }>>;
+}) {
+  const anchor = useComboboxAnchor();
+  const entries = request.data;
+  const codes = useMemo(() => {
+    if (!entries) return [];
+    return Object.keys(entries).sort((a, b) =>
+      entries[a].name.localeCompare(entries[b].name, "en"),
+    );
+  }, [entries]);
+  const plural = label.toLowerCase();
+
+  return (
+    <Controller
+      control={control}
+      name={name}
+      render={({ field }) => (
+        <FormField
+          label={label}
+          htmlFor={name}
+          {...optionFeedback(plural, request)}
+        >
+          <Combobox
+            multiple
+            autoHighlight
+            items={codes}
+            value={field.value}
+            onValueChange={field.onChange}
+            disabled={!entries || field.disabled}
+            itemToStringLabel={(code) => entries?.[code]?.name ?? code}
+            filter={(code, query) => {
+              const entry = entries?.[code];
+              const search = query.trim().toLowerCase();
+              return [code, entry?.name, entry?.native].some((text) =>
+                text?.toLowerCase().includes(search),
+              );
+            }}
+          >
+            <ComboboxChips ref={anchor} className="w-full max-w-xs">
+              {field.value.map((code) => (
+                <ComboboxChip key={code}>
+                  {entries?.[code]?.name ?? code}
+                </ComboboxChip>
+              ))}
+              <ComboboxChipsInput
+                id={name}
+                ref={field.ref}
+                onBlur={field.onBlur}
+                placeholder={`Select ${plural}`}
+              />
+            </ComboboxChips>
+            <ComboboxContent anchor={anchor}>
+              <ComboboxEmpty>No {plural} found.</ComboboxEmpty>
+              <ComboboxList>
+                {(code: string) => (
+                  <ComboboxItem key={code} value={code}>
+                    {entries?.[code]?.name ?? code}
+                    <span className="typo-caption-s text-neutral-300">
+                      {code}
+                    </span>
+                  </ComboboxItem>
+                )}
+              </ComboboxList>
+            </ComboboxContent>
+          </Combobox>
+        </FormField>
+      )}
+    />
+  );
+}
+
 export function MovieForm() {
   const router = useRouter();
   const genreAnchor = useComboboxAnchor();
-
-  const { data, error, isLoading, isValidating, mutate } = useMovieParams();
-  const {} = useGetCountries();
-  const {} = useGetLanguages();
-
-  const loadingOptions = !data && (isLoading || isValidating);
-  const optionsUnavailable = !data && !!error && !loadingOptions;
+  const movieParams = useMovieParams();
+  const countries = useGetCountries();
+  const languages = useGetLanguages();
+  const { data } = movieParams;
   const genres = data?.genres.map((genre) => genre.name) ?? [];
   const ageRatings = data?.ageRatings ?? [];
 
-  function optionsDescription(label: string) {
-    if (loadingOptions) return `Loading ${label}…`;
-    if (optionsUnavailable) return `Couldn't load ${label}.`;
-    return "";
-  }
-
-  const retryOptions = optionsUnavailable && (
-    <Button type="button" variant="text" onClick={() => void mutate()}>
-      Retry
-    </Button>
-  );
-
   const {
     handleSubmit,
+    register,
     formState: { errors, isSubmitting },
     control,
     setError,
     clearErrors,
   } = useForm<MovieForm>({
-    defaultValues: { movieGenres: [], ageRatingId: null },
+    defaultValues: {
+      movieGenres: [],
+      ageRatingId: null,
+      movieCountries: [],
+      movieLanguages: [],
+      posterUrl: "",
+      trailerUrl: "",
+    },
   });
 
   const onSubmit = async (values: MovieForm) => {
@@ -171,8 +273,7 @@ export function MovieForm() {
             <FormField
               label="Genres"
               htmlFor={field.name}
-              description={optionsDescription("genres")}
-              renderNextToDesc={retryOptions}
+              {...optionFeedback("genres", movieParams)}
               isValidationError={!!data && fieldState.invalid}
               errorMessage={fieldState.error?.message}
             >
@@ -218,8 +319,7 @@ export function MovieForm() {
             <FormField
               label="Age rating"
               htmlFor={field.name}
-              description={optionsDescription("age ratings")}
-              renderNextToDesc={retryOptions}
+              {...optionFeedback("age ratings", movieParams)}
               isValidationError={!!data && fieldState.invalid}
               errorMessage={fieldState.error?.message}
             >
@@ -257,6 +357,25 @@ export function MovieForm() {
             </FormField>
           )}
         />
+
+        <CountryLanguageField
+          control={control}
+          name="movieCountries"
+          label="Countries"
+          request={countries}
+        />
+        <CountryLanguageField
+          control={control}
+          name="movieLanguages"
+          label="Languages"
+          request={languages}
+        />
+        <FormField label="Poster URL" htmlFor="posterUrl">
+          <Input id="posterUrl" type="url" hSize="56" {...register("posterUrl")} />
+        </FormField>
+        <FormField label="Trailer URL" htmlFor="trailerUrl">
+          <Input id="trailerUrl" type="url" hSize="56" {...register("trailerUrl")} />
+        </FormField>
 
         {errors.root?.server?.message && (
           <p role="alert" className="typo-label-s text-error-500">

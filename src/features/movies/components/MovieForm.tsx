@@ -19,8 +19,11 @@ import { InputGroup, InputGroupInput } from "@/components/ui/input-group";
 import { Textarea } from "@/components/ui/textarea";
 
 import { useRouter } from "next/navigation";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { getMovieParams } from "../movie.actions";
+import { MovieParamsDto } from "@/server/modules/movies/movie.types";
+import { useMovieParams } from "../hooks/useMovieParams";
 
 interface MovieForm {
   title: string;
@@ -44,6 +47,9 @@ const frameworks = [
 export function MovieForm() {
   const router = useRouter();
   const anchor = useComboboxAnchor();
+
+  const { data, error, isLoading } = useMovieParams();
+
   const {
     handleSubmit,
     formState: { errors, isSubmitting },
@@ -156,7 +162,12 @@ export function MovieForm() {
                 errorMessage={fieldState.error?.message}
                 isValidationError={fieldState.invalid}
               >
-                <Combobox multiple autoHighlight items={frameworks}>
+                <Combobox
+                  multiple
+                  autoHighlight
+                  disabled={isLoading}
+                  items={data?.genres.map((genre) => genre.name)}
+                >
                   <ComboboxChips ref={anchor} className="w-full max-w-xs">
                     <ComboboxValue>
                       {(values) => (
@@ -170,14 +181,72 @@ export function MovieForm() {
                     </ComboboxValue>
                   </ComboboxChips>
                   <ComboboxContent anchor={anchor}>
-                    <ComboboxEmpty>No items found.</ComboboxEmpty>
-                    <ComboboxList>
-                      {(item) => (
-                        <ComboboxItem key={item} value={item}>
-                          {item}
-                        </ComboboxItem>
+                    {isLoading ? (
+                      "Loading..."
+                    ) : (
+                      <>
+                        {" "}
+                        <ComboboxEmpty>No items found.</ComboboxEmpty>
+                        <ComboboxList>
+                          {(item) => (
+                            <ComboboxItem key={item} value={item}>
+                              {item}
+                            </ComboboxItem>
+                          )}
+                        </ComboboxList>
+                      </>
+                    )}
+                  </ComboboxContent>
+                </Combobox>
+              </FormField>
+            );
+          }}
+        />
+        <Controller
+          control={control}
+          name="description"
+          rules={{
+            required: "Description is required",
+          }}
+          render={({ field, fieldState }) => {
+            return (
+              <FormField
+                label="Description"
+                htmlFor={field.name}
+                errorMessage={fieldState.error?.message}
+                isValidationError={fieldState.invalid}
+              >
+                <Combobox
+                  autoHighlight
+                  disabled={isLoading}
+                  items={data?.ageRatings.map((rating) => rating.code)}
+                >
+                  <ComboboxChips ref={anchor} className="w-full max-w-xs">
+                    <ComboboxValue>
+                      {(value) => (
+                        <>
+                          <ComboboxChip>{value}</ComboboxChip>
+                          {/* <ComboboxChipsInput /> */}
+                        </>
                       )}
-                    </ComboboxList>
+                    </ComboboxValue>
+                  </ComboboxChips>
+                  <ComboboxContent anchor={anchor}>
+                    {isLoading ? (
+                      "Loading..."
+                    ) : (
+                      <>
+                        {" "}
+                        <ComboboxEmpty>No items found.</ComboboxEmpty>
+                        <ComboboxList>
+                          {(item) => (
+                            <ComboboxItem key={item} value={item}>
+                              {item}
+                            </ComboboxItem>
+                          )}
+                        </ComboboxList>
+                      </>
+                    )}
                   </ComboboxContent>
                 </Combobox>
               </FormField>
@@ -197,7 +266,7 @@ export function MovieForm() {
           className="w-full mb-3"
           disabled={isSubmitting}
         >
-          {isSubmitting ? "Logging in..." : "Log in"}
+          {isSubmitting ? "Submitting..." : "Submit"}
         </Button>
       </FieldSet>
     </form>

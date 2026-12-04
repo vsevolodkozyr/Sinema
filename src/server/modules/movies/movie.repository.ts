@@ -1,7 +1,7 @@
 import "server-only";
 import { db, TABLES } from "../../db/db";
 import { RowDataPacket } from "mysql2";
-import { IMovieCardRaw } from "./movie.types";
+import { IMovieCardRaw, MovieParamsRaw } from "./movie.types";
 
 export const movieRepository = {
   async findCards({
@@ -36,5 +36,13 @@ export const movieRepository = {
       [limit, offset],
     );
     return rows as IMovieCardRaw[];
+  },
+
+  async getRelatedParams() {
+    const [genres, ageRatings] = await Promise.all([
+      await db.query<RowDataPacket[]>(`SELECT * FROM genre;`),
+      await db.query<RowDataPacket[]>(`SELECT * FROM age_rating;`),
+    ]);
+    return { genres: genres[0], ageRatings: ageRatings[0] } as MovieParamsRaw;
   },
 };

@@ -1,4 +1,11 @@
-import { IMovieCard, IMovieCardRaw } from "./movie.types";
+import {
+  IAgeRating,
+  IGenre,
+  IMovieCard,
+  IMovieCardRaw,
+  MovieParamsDto,
+  MovieParamsRaw,
+} from "./movie.types";
 
 export const movieCardDTO = (data: IMovieCardRaw[]) => {
   const dto = data.map((item) => {
@@ -15,4 +22,23 @@ export const movieCardDTO = (data: IMovieCardRaw[]) => {
     return dtoItem;
   });
   return dto;
+};
+
+export const movieParamsMapping = (data: MovieParamsRaw): MovieParamsDto => {
+  const genres: IGenre[] = data.genres.map(({ genre_id, name }) => {
+    return {
+      id: genre_id,
+      name,
+    };
+  });
+  const ageRatings: IAgeRating[] = data.ageRatings.map(
+    ({ age_rating_id, code }) => {
+      return {
+        id: age_rating_id,
+        code,
+      };
+    },
+  );
+
+  return { genres, ageRatings };
 };

@@ -17,7 +17,7 @@ export default function Page() {
       <Container>
         <div id="movies" className="flex flex-col gap-[100px] pt-10">
           <MoviesSection
-            title="Currently in cinema"
+            title="Currently in cinemaaaaaaa"
             description="Discover the latest movies now playing in cinemas — Book your
             tickets today!"
             movies={currentlyInCinema}

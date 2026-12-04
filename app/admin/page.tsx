@@ -8,7 +8,7 @@ export default async function page() {
 
   return (
     <div>
-      Welcome to admin control panel, {user.name}
+      Welcome to admin control panel 2222, {user.name}
       <MovieForm />
     </div>
   );

@@ -9,13 +9,22 @@ export interface IMovie {
   trailer_url: string;
 }
 
-export interface IAgeRating {
+export interface IAgeRatingRaw {
   age_rating_id: number;
-  age_rating: string;
+  code: string;
+}
+
+export interface IGenreRaw {
+  genre_id: number;
+  name: string;
+}
+export interface IAgeRating {
+  id: number;
+  code: string;
 }
 
 export interface IGenre {
-  genre_id: number;
+  id: number;
   name: string;
 }
 
@@ -24,7 +33,7 @@ export interface IMovieCountry extends Pick<IMovie, "movie_id"> {
 }
 
 export interface IMovieGenre
-  extends Pick<IMovie, "movie_id">, Pick<IGenre, "genre_id"> {}
+  extends Pick<IMovie, "movie_id">, Pick<IGenreRaw, "genre_id"> {}
 
 export interface IMovieLanguage extends Pick<IMovie, "movie_id"> {
   movie_language_id: string;
@@ -52,4 +61,14 @@ export interface IMovieCard {
   ageRating: string;
   releaseDate: Date;
   genres: string[];
+}
+
+export interface MovieParamsRaw {
+  genres: IGenreRaw[];
+  ageRatings: IAgeRatingRaw[];
+}
+
+export interface MovieParamsDto {
+  genres: IGenre[];
+  ageRatings: IAgeRating[];
 }

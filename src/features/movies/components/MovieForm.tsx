@@ -15,12 +15,12 @@ import {
 } from "@/components/ui/combobox";
 import { FieldLegend, FieldSet } from "@/components/ui/field";
 import { FormField } from "@/components/ui/FormField";
-import { Input } from "@/components/ui/input";
+import { Input, inputVariants } from "@/components/ui/input";
 import { InputGroup, InputGroupInput } from "@/components/ui/input-group";
 import { Textarea } from "@/components/ui/textarea";
-
+import { Calendar as CalendarIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Controller, useForm, type Control } from "react-hook-form";
 import type { SWRResponse } from "swr";
 import type { IAgeRating } from "@/server/modules/movies/movie.types";
@@ -29,6 +29,14 @@ import {
   useGetCountries,
   useGetLanguages,
 } from "../hooks/useCountriesLanguages";
+import { Calendar } from "@/components/ui/calendar";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { format, parseISO } from "date-fns";
+import { cn } from "@/lib/utils";
 
 interface MovieForm {
   title: string;
@@ -81,6 +89,7 @@ function CountryLanguageField({
   request: OptionsRequest<Record<string, { name: string; native: string }>>;
 }) {
   const anchor = useComboboxAnchor();
+  const rule = label === "Countries" ? "country" : "language";
   const entries = request.data;
   const codes = useMemo(() => {
     if (!entries) return [];
@@ -94,11 +103,14 @@ function CountryLanguageField({
     <Controller
       control={control}
       name={name}
-      render={({ field }) => (
+      rules={{ required: `Select at least one ${rule}.` }}
+      render={({ field, fieldState }) => (
         <FormField
           label={label}
           htmlFor={name}
           {...optionFeedback(plural, request)}
+          isValidationError={!!entries && fieldState.invalid}
+          errorMessage={fieldState.error?.message}
         >
           <Combobox
             multiple
@@ -126,6 +138,7 @@ function CountryLanguageField({
                 id={name}
                 ref={field.ref}
                 onBlur={field.onBlur}
+                aria-invalid={!!entries && fieldState.invalid}
                 placeholder={`Select ${plural}`}
               />
             </ComboboxChips>
@@ -158,7 +171,7 @@ export function MovieForm() {
   const { data } = movieParams;
   const genres = data?.genres.map((genre) => genre.name) ?? [];
   const ageRatings = data?.ageRatings ?? [];
-
+  const [releaseDateOpen, setReleaseDateOpen] = useState(false);
   const {
     handleSubmit,
     register,
@@ -168,8 +181,7 @@ export function MovieForm() {
     clearErrors,
   } = useForm<MovieForm>({
     defaultValues: {
-      title: "",
-      description: "",
+      releaseDate: format(new Date(), "yyyy-MM-dd"),
       movieGenres: [],
       ageRatingId: null,
       movieCountries: [],
@@ -225,7 +237,7 @@ export function MovieForm() {
         Add a movie
       </h1>
 
-      <FieldSet className="min-w-0 gap-3">
+      <FieldSet className="grid min-w-0 items-start gap-x-6 gap-y-3 sm:grid-cols-2">
         <FieldLegend className="mb-5 w-full border-b border-neutral-700 pb-2 typo-label-m text-primary-500">
           Movie details
         </FieldLegend>
@@ -261,12 +273,66 @@ export function MovieForm() {
         />
         <Controller
           control={control}
-          name="description"
-          rules={{
-            required: "Description is required",
-          }}
+          name="releaseDate"
+          rules={{ required: "Select a release date." }}
           render={({ field, fieldState }) => {
+            const selectedDate = field.value
+              ? parseISO(field.value)
+              : undefined;
+
             return (
+              <FormField
+                label="Release date"
+                htmlFor={field.name}
+                isValidationError={fieldState.invalid}
+                errorMessage={fieldState.error?.message}
+              >
+                <Popover
+                  open={releaseDateOpen}
+                  onOpenChange={setReleaseDateOpen}
+                >
+                  <PopoverTrigger
+                    type="button"
+                    id={field.name}
+                    ref={field.ref}
+                    onBlur={field.onBlur}
+                    disabled={field.disabled}
+                    aria-invalid={fieldState.invalid}
+                    className={cn(
+                      inputVariants({ hSize: "56" }),
+                      "flex items-center justify-between gap-2 text-left text-sm",
+                      !selectedDate && "text-neutral-300",
+                    )}
+                  >
+                    {selectedDate ? format(selectedDate, "PPP") : "Pick a date"}
+                    <CalendarIcon
+                      aria-hidden="true"
+                      className="size-4 text-primary-500"
+                    />
+                  </PopoverTrigger>
+                  <PopoverContent align="start" className="w-auto p-0">
+                    <Calendar
+                      mode="single"
+                      autoFocus
+                      defaultMonth={selectedDate}
+                      selected={selectedDate}
+                      onSelect={(day) => {
+                        field.onChange(day ? format(day, "yyyy-MM-dd") : "");
+                        setReleaseDateOpen(false);
+                      }}
+                    />
+                  </PopoverContent>
+                </Popover>
+              </FormField>
+            );
+          }}
+        />
+        <div className="sm:col-span-2">
+          <Controller
+            control={control}
+            name="description"
+            rules={{ required: "Description is required" }}
+            render={({ field, fieldState }) => (
               <FormField
                 label="Description"
                 htmlFor={field.name}
@@ -281,9 +347,9 @@ export function MovieForm() {
                   placeholder="Enter movie description"
                 />
               </FormField>
-            );
-          }}
-        />
+            )}
+          />
+        </div>
       </FieldSet>
 
       <FieldSet className="grid min-w-0 items-start gap-x-6 gap-y-3 sm:grid-cols-2">

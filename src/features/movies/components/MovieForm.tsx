@@ -13,7 +13,7 @@ import {
   ComboboxInput,
   useComboboxAnchor,
 } from "@/components/ui/combobox";
-import { FieldSet } from "@/components/ui/field";
+import { FieldLegend, FieldSet } from "@/components/ui/field";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/input";
 import { InputGroup, InputGroupInput } from "@/components/ui/input-group";
@@ -116,7 +116,7 @@ function CountryLanguageField({
               );
             }}
           >
-            <ComboboxChips ref={anchor} className="w-full max-w-xs">
+            <ComboboxChips ref={anchor}>
               {field.value.map((code) => (
                 <ComboboxChip key={code}>
                   {entries?.[code]?.name ?? code}
@@ -168,6 +168,8 @@ export function MovieForm() {
     clearErrors,
   } = useForm<MovieForm>({
     defaultValues: {
+      title: "",
+      description: "",
       movieGenres: [],
       ageRatingId: null,
       movieCountries: [],
@@ -211,8 +213,22 @@ export function MovieForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className={`w-full`}>
-      <FieldSet className="gap-2">
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      aria-labelledby="movie-form-title"
+      className="mx-auto flex w-full max-w-4xl flex-col gap-7 px-4 py-8 sm:gap-9 sm:px-8 sm:py-12"
+    >
+      <h1
+        id="movie-form-title"
+        className="font-manrope text-3xl font-bold sm:typo-display-s"
+      >
+        Add a movie
+      </h1>
+
+      <FieldSet className="min-w-0 gap-3">
+        <FieldLegend className="mb-5 w-full border-b border-neutral-700 pb-2 typo-label-m text-primary-500">
+          Movie details
+        </FieldLegend>
         <Controller
           control={control}
           name="title"
@@ -259,12 +275,21 @@ export function MovieForm() {
               >
                 <Textarea
                   {...field}
+                  id={field.name}
+                  aria-invalid={fieldState.invalid}
+                  className="min-h-28"
                   placeholder="Enter movie description"
-                ></Textarea>
+                />
               </FormField>
             );
           }}
         />
+      </FieldSet>
+
+      <FieldSet className="grid min-w-0 items-start gap-x-6 gap-y-3 sm:grid-cols-2">
+        <FieldLegend className="mb-5 w-full border-b border-neutral-700 pb-2 typo-label-m text-primary-500">
+          Classification and origin
+        </FieldLegend>
         <Controller
           control={control}
           name="movieGenres"
@@ -285,7 +310,7 @@ export function MovieForm() {
                 value={field.value}
                 onValueChange={field.onChange}
               >
-                <ComboboxChips ref={genreAnchor} className="w-full max-w-xs">
+                <ComboboxChips ref={genreAnchor}>
                   {field.value.map((genre) => (
                     <ComboboxChip key={genre}>{genre}</ComboboxChip>
                   ))}
@@ -340,7 +365,6 @@ export function MovieForm() {
                   onBlur={field.onBlur}
                   aria-invalid={!!data && fieldState.invalid}
                   placeholder="Select an age rating"
-                  className="w-full max-w-xs"
                   showClear
                 />
                 <ComboboxContent>
@@ -370,13 +394,31 @@ export function MovieForm() {
           label="Languages"
           request={languages}
         />
+      </FieldSet>
+
+      <FieldSet className="grid min-w-0 items-start gap-x-6 gap-y-3 sm:grid-cols-2">
+        <FieldLegend className="mb-5 w-full border-b border-neutral-700 pb-2 typo-label-m text-primary-500">
+          Media links
+        </FieldLegend>
         <FormField label="Poster URL" htmlFor="posterUrl">
-          <Input id="posterUrl" type="url" hSize="56" {...register("posterUrl")} />
+          <Input
+            id="posterUrl"
+            type="url"
+            hSize="56"
+            {...register("posterUrl")}
+          />
         </FormField>
         <FormField label="Trailer URL" htmlFor="trailerUrl">
-          <Input id="trailerUrl" type="url" hSize="56" {...register("trailerUrl")} />
+          <Input
+            id="trailerUrl"
+            type="url"
+            hSize="56"
+            {...register("trailerUrl")}
+          />
         </FormField>
+      </FieldSet>
 
+      <div className="flex flex-col gap-3 border-t border-neutral-700 pt-5 sm:items-end">
         {errors.root?.server?.message && (
           <p role="alert" className="typo-label-s text-error-500">
             {errors.root.server.message}
@@ -385,13 +427,13 @@ export function MovieForm() {
 
         <Button
           type="submit"
-          size="xl-3"
-          className="w-full mb-3"
+          size="xl-2"
+          className="w-full sm:w-auto sm:min-w-40"
           disabled={isSubmitting}
         >
           {isSubmitting ? "Submitting..." : "Submit"}
         </Button>
-      </FieldSet>
+      </div>
     </form>
   );
 }

@@ -10,7 +10,7 @@ import {
   ComboboxEmpty,
   ComboboxItem,
   ComboboxList,
-  ComboboxValue,
+  ComboboxInput,
   useComboboxAnchor,
 } from "@/components/ui/combobox";
 import { FieldSet } from "@/components/ui/field";
@@ -19,36 +19,51 @@ import { InputGroup, InputGroupInput } from "@/components/ui/input-group";
 import { Textarea } from "@/components/ui/textarea";
 
 import { useRouter } from "next/navigation";
-import React, { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { getMovieParams } from "../movie.actions";
-import { MovieParamsDto } from "@/server/modules/movies/movie.types";
+import type { IAgeRating } from "@/server/modules/movies/movie.types";
 import { useMovieParams } from "../hooks/useMovieParams";
+import {
+  useGetCountries,
+  useGetLanguages,
+} from "../hooks/useCountriesLanguages";
 
 interface MovieForm {
   title: string;
   description: string;
   duration: number;
   releaseDate: string;
-  ageRatingIds: number[];
+  ageRatingId: number | null;
   movieLanguages: { languageCode: string; isActive: number }[];
   movieGenres: string[];
   movieCountries: string[];
   posterUrl: string;
   trailerUrl: string;
 }
-const frameworks = [
-  "Next.js",
-  "SvelteKit",
-  "Nuxt.js",
-  "Remix",
-  "Astro",
-] as const;
+
 export function MovieForm() {
   const router = useRouter();
-  const anchor = useComboboxAnchor();
+  const genreAnchor = useComboboxAnchor();
 
-  const { data, error, isLoading } = useMovieParams();
+  const { data, error, isLoading, isValidating, mutate } = useMovieParams();
+  const {} = useGetCountries();
+  const {} = useGetLanguages();
+
+  const loadingOptions = !data && (isLoading || isValidating);
+  const optionsUnavailable = !data && !!error && !loadingOptions;
+  const genres = data?.genres.map((genre) => genre.name) ?? [];
+  const ageRatings = data?.ageRatings ?? [];
+
+  function optionsDescription(label: string) {
+    if (loadingOptions) return `Loading ${label}…`;
+    if (optionsUnavailable) return `Couldn't load ${label}.`;
+    return "";
+  }
+
+  const retryOptions = optionsUnavailable && (
+    <Button type="button" variant="text" onClick={() => void mutate()}>
+      Retry
+    </Button>
+  );
 
   const {
     handleSubmit,
@@ -57,7 +72,7 @@ export function MovieForm() {
     setError,
     clearErrors,
   } = useForm<MovieForm>({
-    defaultValues: {},
+    defaultValues: { movieGenres: [], ageRatingId: null },
   });
 
   const onSubmit = async (values: MovieForm) => {
@@ -150,108 +165,97 @@ export function MovieForm() {
         />
         <Controller
           control={control}
-          name="description"
-          rules={{
-            required: "Description is required",
-          }}
-          render={({ field, fieldState }) => {
-            return (
-              <FormField
-                label="Description"
-                htmlFor={field.name}
-                errorMessage={fieldState.error?.message}
-                isValidationError={fieldState.invalid}
+          name="movieGenres"
+          rules={{ required: "Select at least one genre." }}
+          render={({ field, fieldState }) => (
+            <FormField
+              label="Genres"
+              htmlFor={field.name}
+              description={optionsDescription("genres")}
+              renderNextToDesc={retryOptions}
+              isValidationError={!!data && fieldState.invalid}
+              errorMessage={fieldState.error?.message}
+            >
+              <Combobox
+                multiple
+                autoHighlight
+                items={genres}
+                disabled={!data || field.disabled}
+                value={field.value}
+                onValueChange={field.onChange}
               >
-                <Combobox
-                  multiple
-                  autoHighlight
-                  disabled={isLoading}
-                  items={data?.genres.map((genre) => genre.name)}
-                >
-                  <ComboboxChips ref={anchor} className="w-full max-w-xs">
-                    <ComboboxValue>
-                      {(values) => (
-                        <React.Fragment>
-                          {values.map((value: string) => (
-                            <ComboboxChip key={value}>{value}</ComboboxChip>
-                          ))}
-                          <ComboboxChipsInput />
-                        </React.Fragment>
-                      )}
-                    </ComboboxValue>
-                  </ComboboxChips>
-                  <ComboboxContent anchor={anchor}>
-                    {isLoading ? (
-                      "Loading..."
-                    ) : (
-                      <>
-                        {" "}
-                        <ComboboxEmpty>No items found.</ComboboxEmpty>
-                        <ComboboxList>
-                          {(item) => (
-                            <ComboboxItem key={item} value={item}>
-                              {item}
-                            </ComboboxItem>
-                          )}
-                        </ComboboxList>
-                      </>
+                <ComboboxChips ref={genreAnchor} className="w-full max-w-xs">
+                  {field.value.map((genre) => (
+                    <ComboboxChip key={genre}>{genre}</ComboboxChip>
+                  ))}
+                  <ComboboxChipsInput
+                    id={field.name}
+                    ref={field.ref}
+                    onBlur={field.onBlur}
+                    aria-invalid={!!data && fieldState.invalid}
+                    placeholder="Select genres"
+                  />
+                </ComboboxChips>
+                <ComboboxContent anchor={genreAnchor}>
+                  <ComboboxEmpty>No genres found.</ComboboxEmpty>
+                  <ComboboxList>
+                    {(genre: string) => (
+                      <ComboboxItem key={genre} value={genre}>
+                        {genre}
+                      </ComboboxItem>
                     )}
-                  </ComboboxContent>
-                </Combobox>
-              </FormField>
-            );
-          }}
+                  </ComboboxList>
+                </ComboboxContent>
+              </Combobox>
+            </FormField>
+          )}
         />
         <Controller
           control={control}
-          name="description"
-          rules={{
-            required: "Description is required",
-          }}
-          render={({ field, fieldState }) => {
-            return (
-              <FormField
-                label="Description"
-                htmlFor={field.name}
-                errorMessage={fieldState.error?.message}
-                isValidationError={fieldState.invalid}
+          name="ageRatingId"
+          rules={{ required: "Select an age rating." }}
+          render={({ field, fieldState }) => (
+            <FormField
+              label="Age rating"
+              htmlFor={field.name}
+              description={optionsDescription("age ratings")}
+              renderNextToDesc={retryOptions}
+              isValidationError={!!data && fieldState.invalid}
+              errorMessage={fieldState.error?.message}
+            >
+              <Combobox
+                autoHighlight
+                items={ageRatings}
+                disabled={!data || field.disabled}
+                value={
+                  ageRatings.find((rating) => rating.id === field.value) ?? null
+                }
+                onValueChange={(rating) => field.onChange(rating?.id ?? null)}
+                itemToStringLabel={(rating) => rating.code}
+                isItemEqualToValue={(item, value) => item.id === value.id}
               >
-                <Combobox
-                  autoHighlight
-                  disabled={isLoading}
-                  items={data?.ageRatings.map((rating) => rating.code)}
-                >
-                  <ComboboxChips ref={anchor} className="w-full max-w-xs">
-                    <ComboboxValue>
-                      {(value) => (
-                        <>
-                          <ComboboxChip>{value}</ComboboxChip>
-                          {/* <ComboboxChipsInput /> */}
-                        </>
-                      )}
-                    </ComboboxValue>
-                  </ComboboxChips>
-                  <ComboboxContent anchor={anchor}>
-                    {isLoading ? (
-                      "Loading..."
-                    ) : (
-                      <>
-                        {" "}
-                        <ComboboxEmpty>No items found.</ComboboxEmpty>
-                        <ComboboxList>
-                          {(item) => (
-                            <ComboboxItem key={item} value={item}>
-                              {item}
-                            </ComboboxItem>
-                          )}
-                        </ComboboxList>
-                      </>
+                <ComboboxInput
+                  id={field.name}
+                  ref={field.ref}
+                  onBlur={field.onBlur}
+                  aria-invalid={!!data && fieldState.invalid}
+                  placeholder="Select an age rating"
+                  className="w-full max-w-xs"
+                  showClear
+                />
+                <ComboboxContent>
+                  <ComboboxEmpty>No age ratings found.</ComboboxEmpty>
+                  <ComboboxList>
+                    {(rating: IAgeRating) => (
+                      <ComboboxItem key={rating.id} value={rating}>
+                        {rating.code}
+                      </ComboboxItem>
                     )}
-                  </ComboboxContent>
-                </Combobox>
-              </FormField>
-            );
-          }}
+                  </ComboboxList>
+                </ComboboxContent>
+              </Combobox>
+            </FormField>
+          )}
         />
 
         {errors.root?.server?.message && (

@@ -1,7 +1,7 @@
 import "server-only";
 import { db, TABLES } from "../../db/db";
-import { RowDataPacket } from "mysql2";
-import { IMovieCardRaw, MovieParamsRaw } from "./movie.types";
+import { ResultSetHeader, RowDataPacket } from "mysql2";
+import { CreateMovieInput, IMovieCardRaw, MovieParamsRaw } from "./movie.types";
 
 export const movieRepository = {
   async findCards({
@@ -44,5 +44,82 @@ export const movieRepository = {
       await db.query<RowDataPacket[]>(`SELECT * FROM age_rating;`),
     ]);
     return { genres: genres[0], ageRatings: ageRatings[0] } as MovieParamsRaw;
+  },
+
+  async insertMovie(values: CreateMovieInput) {
+    const connection = await db.getConnection();
+
+    try {
+      await connection.beginTransaction();
+
+      // Insert movie
+      const [result] = await connection.execute<ResultSetHeader>(
+        `INSERT INTO movie (
+        title,
+        description,
+        duration_minutes,
+        release_date,
+        age_rating_id,
+        poster_url,
+        trailer_url
+      ) VALUES (?, ?, ?, ?, ?, ?, ?);`,
+        [
+          values.title,
+          values.description,
+          values.durationMinutes,
+          values.releaseDate,
+          values.ageRatingId,
+          values.posterUrl,
+          values.trailerUrl,
+        ],
+      );
+
+      const movieId = result.insertId;
+
+      // Insert genres
+      if (values.genreIds.length) {
+        await connection.query(
+          `INSERT INTO movie_genre (movie_id, genre_id)
+         VALUES ?;`,
+          [values.genreIds.map((genreId) => [movieId, genreId])],
+        );
+      }
+
+      // Insert languages
+      if (values.languageCodes.length) {
+        await connection.query(
+          `INSERT INTO movie_language (
+          movie_id,
+          language_code,
+          is_active
+        ) VALUES ?;`,
+          [
+            values.languageCodes.map((languageCode) => [
+              movieId,
+              languageCode,
+              true,
+            ]),
+          ],
+        );
+      }
+
+      // Insert countries
+      if (values.countryCodes.length) {
+        await connection.query(
+          `INSERT INTO movie_country (movie_id, country_code)
+         VALUES ?;`,
+          [values.countryCodes.map((countryCode) => [movieId, countryCode])],
+        );
+      }
+
+      await connection.commit();
+
+      return movieId;
+    } catch (error) {
+      await connection.rollback();
+      throw error;
+    } finally {
+      connection.release();
+    }
   },
 };

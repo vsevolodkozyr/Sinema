@@ -23,7 +23,10 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Controller, useForm, type Control } from "react-hook-form";
 import type { SWRResponse } from "swr";
-import type { IAgeRating } from "@/server/modules/movies/movie.types";
+import type {
+  CreateMovieInput,
+  IAgeRating,
+} from "@/server/modules/movies/movie.types";
 import { useMovieParams } from "../hooks/useMovieParams";
 import {
   useGetCountries,
@@ -37,6 +40,9 @@ import {
 } from "@/components/ui/popover";
 import { format, parseISO } from "date-fns";
 import { cn } from "@/lib/utils";
+import { GenreSelect } from "./GenreSelect";
+import { toast } from "@/components/ui/toast";
+import { insertMovie } from "../movie.actions";
 
 interface MovieForm {
   title: string;
@@ -45,7 +51,7 @@ interface MovieForm {
   releaseDate: string;
   ageRatingId: number | null;
   movieLanguages: string[];
-  movieGenres: string[];
+  movieGenres: number[];
   movieCountries: string[];
   posterUrl: string;
   trailerUrl: string;
@@ -164,12 +170,10 @@ function CountryLanguageField({
 
 export function MovieForm() {
   const router = useRouter();
-  const genreAnchor = useComboboxAnchor();
   const movieParams = useMovieParams();
   const countries = useGetCountries();
   const languages = useGetLanguages();
   const { data } = movieParams;
-  const genres = data?.genres.map((genre) => genre.name) ?? [];
   const ageRatings = data?.ageRatings ?? [];
   const [releaseDateOpen, setReleaseDateOpen] = useState(false);
   const {
@@ -194,34 +198,44 @@ export function MovieForm() {
   const onSubmit = async (values: MovieForm) => {
     clearErrors("root");
 
-    // try {
-    //   const { error } = await authClient.signIn.email({
-    //     email: values.email.trim(),
-    //     password: values.password,
-    //   });
+    if (values.ageRatingId === null) {
+      setError("ageRatingId", {
+        message: "Select an age rating.",
+      });
+      return;
+    }
 
-    //   if (error) {
-    //     setError("root.server", {
-    //       type: "server",
-    //       message:
-    //         error.status === 401
-    //           ? "Invalid email or password."
-    //           : error.status === 429
-    //             ? "Too many attempts. Please try again later."
-    //             : "Unable to log in. Please try again.",
-    //     });
+    const movie: CreateMovieInput = {
+      title: values.title,
+      description: values.description,
+      durationMinutes: values.duration,
+      releaseDate: values.releaseDate,
+      ageRatingId: values.ageRatingId,
 
-    //     return;
-    //   }
+      genreIds: values.movieGenres,
+      languageCodes: values.movieLanguages,
+      countryCodes: values.movieCountries,
 
-    //   router.replace("/");
-    //   router.refresh();
-    // } catch {
-    //   setError("root.server", {
-    //     type: "network",
-    //     message: "Unable to connect. Please try again.",
-    //   });
-    // }
+      posterUrl: values.posterUrl || null,
+      trailerUrl: values.trailerUrl || null,
+    };
+
+    try {
+      const promise = insertMovie(movie);
+
+      toast.promise(promise, {
+        loading: "Creating movie...",
+        success: "Movie created.",
+        error: "Could not create movie.",
+      });
+
+      await promise;
+    } catch {
+      setError("root.server", {
+        type: "server",
+        message: "Could not create movie. Please try again.",
+      });
+    }
   };
 
   return (
@@ -237,40 +251,27 @@ export function MovieForm() {
         Add a movie
       </h1>
 
-      <FieldSet className="grid min-w-0 items-start gap-x-6 gap-y-3 sm:grid-cols-2">
+      <FieldSet className="grid min-w-0 items-start gap-x-6 gap-y-3 md:grid-cols-[2fr_1.5fr_1fr]">
         <FieldLegend className="mb-5 w-full border-b border-neutral-700 pb-2 typo-label-m text-primary-500">
           Movie details
         </FieldLegend>
-        <Controller
-          control={control}
-          name="title"
-          rules={{
-            required: "Title is required",
-          }}
-          render={({ field, fieldState }) => {
-            return (
-              <FormField
-                label="Title"
-                htmlFor={field.name}
-                errorMessage={fieldState.error?.message}
-                isValidationError={fieldState.invalid}
-              >
-                <InputGroup
-                  hSize={"56"}
-                  aria-disabled={field.disabled}
-                  aria-invalid={fieldState.invalid}
-                >
-                  <InputGroupInput
-                    id={field.name}
-                    type={"text"}
-                    placeholder="Enter movie title"
-                    {...field}
-                  />
-                </InputGroup>
-              </FormField>
-            );
-          }}
-        />
+        <FormField
+          label="Title"
+          htmlFor="title"
+          errorMessage={errors.title?.message}
+          isValidationError={!!errors.title}
+        >
+          <InputGroup hSize="56" aria-invalid={!!errors.title}>
+            <InputGroupInput
+              id="title"
+              type="text"
+              placeholder="Enter movie title"
+              aria-required="true"
+              aria-invalid={!!errors.title}
+              {...register("title", { required: "Title is required" })}
+            />
+          </InputGroup>
+        </FormField>
         <Controller
           control={control}
           name="releaseDate"
@@ -327,28 +328,52 @@ export function MovieForm() {
             );
           }}
         />
-        <div className="sm:col-span-2">
-          <Controller
-            control={control}
-            name="description"
-            rules={{ required: "Description is required" }}
-            render={({ field, fieldState }) => (
-              <FormField
-                label="Description"
-                htmlFor={field.name}
-                errorMessage={fieldState.error?.message}
-                isValidationError={fieldState.invalid}
-              >
-                <Textarea
-                  {...field}
-                  id={field.name}
-                  aria-invalid={fieldState.invalid}
-                  className="min-h-28"
-                  placeholder="Enter movie description"
-                />
-              </FormField>
-            )}
+        <FormField
+          label="Duration (minutes)"
+          htmlFor="duration"
+          isValidationError={!!errors.duration}
+          errorMessage={errors.duration?.message}
+        >
+          <Input
+            id="duration"
+            type="number"
+            hSize="56"
+            min={1}
+            max={600}
+            step={1}
+            aria-required="true"
+            aria-invalid={!!errors.duration}
+            {...register("duration", {
+              valueAsNumber: true,
+              required: "Enter the movie duration.",
+              min: { value: 1, message: "Duration must be at least 1 minute." },
+              max: {
+                value: 600,
+                message: "Duration must be 600 minutes or less.",
+              },
+              validate: (value) =>
+                Number.isInteger(value) || "Enter whole minutes.",
+            })}
           />
+        </FormField>
+        <div className="col-span-full">
+          <FormField
+            label="Description"
+            htmlFor="description"
+            errorMessage={errors.description?.message}
+            isValidationError={!!errors.description}
+          >
+            <Textarea
+              id="description"
+              aria-required="true"
+              aria-invalid={!!errors.description}
+              className="min-h-28"
+              placeholder="Enter movie description"
+              {...register("description", {
+                required: "Description is required",
+              })}
+            />
+          </FormField>
         </div>
       </FieldSet>
 
@@ -368,37 +393,11 @@ export function MovieForm() {
               isValidationError={!!data && fieldState.invalid}
               errorMessage={fieldState.error?.message}
             >
-              <Combobox
-                multiple
-                autoHighlight
-                items={genres}
-                disabled={!data || field.disabled}
-                value={field.value}
-                onValueChange={field.onChange}
-              >
-                <ComboboxChips ref={genreAnchor}>
-                  {field.value.map((genre) => (
-                    <ComboboxChip key={genre}>{genre}</ComboboxChip>
-                  ))}
-                  <ComboboxChipsInput
-                    id={field.name}
-                    ref={field.ref}
-                    onBlur={field.onBlur}
-                    aria-invalid={!!data && fieldState.invalid}
-                    placeholder="Select genres"
-                  />
-                </ComboboxChips>
-                <ComboboxContent anchor={genreAnchor}>
-                  <ComboboxEmpty>No genres found.</ComboboxEmpty>
-                  <ComboboxList>
-                    {(genre: string) => (
-                      <ComboboxItem key={genre} value={genre}>
-                        {genre}
-                      </ComboboxItem>
-                    )}
-                  </ComboboxList>
-                </ComboboxContent>
-              </Combobox>
+              <GenreSelect
+                genres={data?.genres}
+                field={field}
+                fieldState={fieldState}
+              />
             </FormField>
           )}
         />

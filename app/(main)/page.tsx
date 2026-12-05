@@ -3,7 +3,7 @@
 import { MainHero } from "@/components/MainHero";
 import { MoviesSection } from "@/features/movies/components/MoviesSection";
 import { Container } from "@/components/layouts/Container";
-import { useGetCards } from "@/features/movies/useCards";
+import { useGetCards } from "@/features/movies/hooks/useCards";
 
 export default function Page() {
   const currentlyCinema = useGetCards(true);

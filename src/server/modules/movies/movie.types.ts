@@ -72,3 +72,16 @@ export interface MovieParamsDto {
   genres: IGenre[];
   ageRatings: IAgeRating[];
 }
+
+export interface CreateMovieInput {
+  title: string;
+  description: string;
+  durationMinutes: number;
+  releaseDate: string;
+  ageRatingId: number;
+  posterUrl: string | null;
+  trailerUrl: string | null;
+  genreIds: number[];
+  languageCodes: string[];
+  countryCodes: string[];
+}
